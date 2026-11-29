@@ -24,9 +24,12 @@ in
       ExecStart = "${spacepilotDisplay}/bin/spacepilotdisplay ${spacepilotDisplay}/share/jamlytics.packed";
     };
   };
+  hardware.spacenavd.enable = true;
   environment.systemPackages = with pkgs; [
     krita
-    blender
+    (blender.overrideAttrs (finalAttrs: prevAttrs: {
+      env.NIX_CFLAGS_COMPILE = "${prevAttrs.env.NIX_CFLAGS_COMPILE or ""} -march=znver5";
+    }))
     freecad
     audacity
     spacenavd
