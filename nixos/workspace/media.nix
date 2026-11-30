@@ -12,5 +12,6 @@
     rawtherapee
     darktable
     exiftool
+    sshfs
   ];
 }

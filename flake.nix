@@ -233,6 +233,7 @@
               ./nixos/workspace/media.nix
               ./nixos/workspace/monitoring.nix
               ./nixos/workspace/ime.nix
+              ./nixos/workspace/lto.nix
               #./zvitWg.nix
             ];
           };

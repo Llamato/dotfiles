@@ -311,11 +311,6 @@ in
     virt-manager
     gparted
     gptfdisk
-    zip
-    unzip
-    xz
-    rsync
-    sshfs
     hardinfo2
     qdiskinfo
     tree
