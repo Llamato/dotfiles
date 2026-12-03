@@ -258,6 +258,10 @@ in
     };
   };
 
+  users.groups.jamlytics = {
+    gid = 989;
+  };
+
   # Install firefox.
   programs.firefox.enable = true;
 
