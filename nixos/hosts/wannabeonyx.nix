@@ -328,7 +328,7 @@ in
     gzdoom
     mumble
     
-    jetbrains.clion
+    #jetbrains.clion
     jetbrains.pycharm
     android-studio
     android-tools
