@@ -314,12 +314,12 @@
                   } # Tina
                 ];
                 firewallDevice = "bond0";
-              })
+              })*/
               (import ./nixos/services/smb.nix {
                 shares = [
                   "raid"
                 ];
-              })*/
+              })
               (import ./nixos/services/bunserver.nix {
                 pkgs = nixpkgs.legacyPackages.${system};
                 bun = self.packages.${system}.bun-baseline;
