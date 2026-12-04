@@ -294,7 +294,7 @@
               #./nixos/services/qbittorrent-nox.nix
               #./nixos/services/hydrastomach.nix
 
-              /*(import ./nixos/services/wireguard.nix {
+              (import ./nixos/services/wireguard.nix {
                 peers = [
                   {
                     publicKey = "q6ezuOFhYdjmQzcO/h/1R6R+Q9nmtgww7FtwpsaXd2w=";
@@ -309,12 +309,12 @@
                     address = "10.10.0.4";
                   } # piyush
                   {
-                    publicKey = "aDa7B3lWuKaBrsq+yg4ugi4LeLB5+t2TmMsf+2Rpqyo=";
+                    publicKey = "twfpbi1pY9CRdWVJVDC+joxfmTm0hALq3vE6SccGc3I=";
                     address = "10.10.0.5";
                   } # Tina
                 ];
                 firewallDevice = "bond0";
-              })*/
+              })
               (import ./nixos/services/smb.nix {
                 shares = [
                   "raid"
