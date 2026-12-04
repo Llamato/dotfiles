@@ -63,6 +63,7 @@
 
   services = {
     fprintd.enable = lib.mkForce false;
+    hardware.bolt.enable = true;
     udev = {
       enable = true;
       extraRules = ''ACTION=="add|change", SUBSYSTEM=="input", ATTRS{name}=="Apple SMC power/lid events", ATTR{inhibited}="1"'';
