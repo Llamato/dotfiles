@@ -28,6 +28,7 @@
 
   boot.kernelParams = lib.mkAfter [
     "appledrm.show_notch=1"
+    "iommu.strict=0"
   ];
   boot.initrd.availableKernelModules = [
     "usb_storage"
