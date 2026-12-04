@@ -107,7 +107,7 @@
   #hardware.cpu.amd.ryzen-smu.enable = true;
 
   #Hardware specific packages
-  programs.openlogi.enable = true;
+  #programs.openlogi.enable = true;
   
   #programs.coolercontrol.enable = true;
   programs.corectrl.enable = true;

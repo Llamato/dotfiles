@@ -27,10 +27,10 @@
     spacepilotDisplay.url = "github:Llamato/3dxdisp/master";
 
     #logitech
-    openlogi = {
+    /*openlogi = {
       url = "github:AprilNEA/OpenLogi";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
+    };*/
 
     #security
     sops-nix = {
@@ -70,7 +70,6 @@
       nix-darwin,
       apple-silicon,
       aurora,
-      openlogi,
       strata-nix,
       ...
     }@inputs:
@@ -217,7 +216,7 @@
                 };
               }*/
 
-              openlogi.nixosModules.default
+              #openlogi.nixosModules.default
               strata-nix.nixosModules.default
 
               ./nixos/services/commenssh.nix
