@@ -34,7 +34,9 @@
     "sdhci_pci"
   ];
   boot.initrd.kernelModules = [ ];
-  boot.kernelModules = [ ];
+  boot.kernelModules = [ 
+    "atlantic"
+  ];
   boot.extraModulePackages = [ ];
 
   hardware.asahi = {
