@@ -346,7 +346,7 @@
                 aurora.nixosModules.default
                 aurora.nixosModules.installed
                 ./nixos/modules/aurora.nix
-
+                ./nixos/modules/aqc113.nix
                 ./nixos/modules/modelm.nix
 
                 ./nixos/workspace/dev.nix
