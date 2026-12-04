@@ -297,7 +297,7 @@
               (import ./nixos/services/wireguard.nix {
                 peers = [
                   {
-                    publicKey = "716mwaqSY8ab3e5J9UsVvH1lfiR2Wrfv/53pwFg5KEQ=";
+                    publicKey = "q6ezuOFhYdjmQzcO/h/1R6R+Q9nmtgww7FtwpsaXd2w=";
                     address = "10.10.0.2";
                   } # zvit
                   {
