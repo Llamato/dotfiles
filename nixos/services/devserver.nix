@@ -36,7 +36,6 @@
     meld
     file
     ubootTools
-    toybox
     screen
     atftp
     p7zip
