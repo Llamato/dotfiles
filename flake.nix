@@ -203,7 +203,6 @@
 
               ./nixos/hosts/wannabeonyx.nix
               ./nixos/hosts/wannabeonyx-hw.nix
-              ./nixos/modules/rtd8159.nix
 
               /*{
                 nixpkgs = { 
@@ -349,7 +348,6 @@
                 ./nixos/modules/aurora.nix
 
                 ./nixos/modules/modelm.nix
-                ./nixos/modules/rtd8159.nix
 
                 ./nixos/workspace/dev.nix
                 #./nixos/workspace/3d.nix
