@@ -441,12 +441,26 @@
             specialArgs = { inherit inputs outputs; };
             modules = [
               ./common.nix
-              ./nixos/modules/nixnas.nix
 
               ./nixos/hosts/nixnasduo.nix
               ./nixos/hosts/nixnas-hw.nix
 
+              ./nixos/modules/nixnas.nix
+
               #./nixos/services/qbittorrent-nox.nix
+            ];
+          };
+
+          wannabenixnas = nixpkgs.lib.nixosSystem {
+            system = "aarch64-linux";
+            specialArgs = { inherit inputs outputs; };
+            modules = [
+              ./common.nix
+
+              ./nixos/hosts/wannabenixnas.nix
+              ./nixos/hosts/wannabenixnas-hw.nix
+              
+              ./nixos/modules/nixnas.nix
             ];
           };
 
