@@ -43,7 +43,7 @@
     delta
     binwalk
     nodejs
-    tether
+    (pkgs.callPackage ../packages/serial-tether/package.nix { })
     jq
   ];
 
