@@ -92,28 +92,26 @@
         #"ssh-falcon512 AAAADXNzaC1mYWxjb241MTIAAAOBCYselVfYAiMNMr/352O5W05OFNCDgR/VQOKtihMduSTDbZFYUxXU+b8Kh3IBg9A3aw0FcMp6PayAiu5oV5WL0zdoivJP1pGakIKUdFhdFCH9xtfIiJGQP9b>
       ];
     };
-
-    #Packages
-    environment.systemPackages = with pkgs; [
-      htop
-      btop
-      iproute2
-      iperf
-      fastfetch
-      #neofetch
-      sl
-      cowsay
-      fortune
-      nfs-utils
-      firefox
-
-      # GOD HELP
-      (pkgs.writeShellScriptBin "nixos-rebuild" ''
-        #!/bin/sh
-        # Run the packaged nixos-rebuild from nixpkgs
-        ${pkgs.nixos-rebuild}/bin/nixos-rebuild "$@"
-      '')
-    ];
-
   };
+  #Packages
+  environment.systemPackages = with pkgs; [
+    htop
+    btop
+    iproute2
+    iperf
+    fastfetch
+    #neofetch
+    sl
+    cowsay
+    fortune
+    nfs-utils
+    firefox
+
+    # GOD HELP
+    (pkgs.writeShellScriptBin "nixos-rebuild" ''
+      #!/bin/sh
+      # Run the packaged nixos-rebuild from nixpkgs
+      ${pkgs.nixos-rebuild}/bin/nixos-rebuild "$@"
+    '')
+  ];
 }

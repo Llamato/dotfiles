@@ -236,7 +236,7 @@
             ];
           };
 
-          wannabeinthebasement = nixpkgs.lib.nixosSystem {
+          wannabeinthebasement = nixpkgs.lib.nixosSystem rec {
             inherit specialArgs;
             system = "x86_64-linux";
             modules = [
@@ -246,6 +246,17 @@
               ./nixos/hosts/wannabeinthebasement-hw.nix
 
               ./nixos/modules/dellfancontrol.nix
+
+              (import ./nixos/modules/jamlytics.nix (
+                let
+                  pkgs = pkgsFor system;
+                  lib = pkgs.lib;
+                in
+                {
+                  inherit pkgs lib;
+                  homedir = "/home";
+                }
+              ))
 
               ./nixos/services/nfs.nix
               ./nixos/services/virtualmaschines.nix
@@ -268,6 +279,9 @@
             modules = [
               ./common.nix
 
+              ./nixos/hosts/llamkattthpmicroserver.nix
+              ./nixos/hosts/llamkattthpmicroserver-hw.nix
+
               (import ./nixos/modules/jamlytics.nix (
                 let
                   pkgs = pkgsFor system;
@@ -278,9 +292,6 @@
                   homedir = "/mnt/raid/home";
                 }
               ))
-
-              ./nixos/hosts/llamkattthpmicroserver.nix
-              ./nixos/hosts/llamkattthpmicroserver-hw.nix
 
               ./nixos/modules/steamserver.nix
 
