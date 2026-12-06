@@ -42,6 +42,7 @@
     zstd
     delta
     binwalk
+    nodejs
   ];
 
   # clangd service
