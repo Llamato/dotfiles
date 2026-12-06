@@ -43,6 +43,8 @@
     delta
     binwalk
     nodejs
+    tether
+    jq
   ];
 
   # clangd service
