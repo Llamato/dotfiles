@@ -10,29 +10,6 @@
 }:
 let
   semisecrets = (import ../../semisecrets.nix { inherit config lib pkgs; });
-  strataHugepages = pkgs.writeShellScriptBin "strata-hugepages" ''
-    # strata-hugepages <pages>: set the 2 MiB pool, then print what the kernel actually gave.
-    # strata-hugepages 0 hands the whole pool back. IQ3_XXS asks for 20464 pages (40 GiB), IQ3_S for 23983.
-    N=$1
-    [ -n "$N" ] || { echo "usage: strata-hugepages <pages>   (0 frees the pool)"; exit 2; }
-    P=/sys/kernel/mm/hugepages/hugepages-2048kB/nr_hugepages
-    have=$(cat $P)
-    if [ "$N" -gt "$have" ]; then
-      # A runtime reserve lands short on a machine that has been up for a while: each 2 MiB page needs
-      # a contiguous block. Drop the reclaimable page cache and defragment first, then ask.
-      sync
-      echo 3 > /proc/sys/vm/drop_caches
-      echo 1 > /proc/sys/vm/compact_memory
-    fi
-    echo $N > $P
-    got=$(cat $P)
-    echo "2 MiB pool: asked $N, got $got ($(( got * 2 / 1024 )) GiB)"
-    if [ "$got" -ne "$N" ]; then
-      echo "warning: the kernel gave $got of $N pages (fragmentation, or not enough free RAM)."
-      echo "         MAP_HUGETLB is all-or-nothing: an arena that needs $N pages falls back to 4 KiB pages."
-      exit 1
-    fi
-  '';
 in
 {
   boot = {
@@ -44,28 +21,6 @@ in
       };
       timeout = 5;
     };
-
-    kernelParams = [
-      "default_hugepagesz=2M"
-      "hugepagesz=2M"
-      # Strata's expert arena maps MAP_HUGETLB, which is all-or-nothing: the pool has to hold the whole
-      # mapping or the arena falls back to 4 KiB pages. Qwen3.8-Flash-Next IQ3_XXS asks for 20464 2 MiB
-      # pages (40 GiB), IQ3_S for 23983. Nothing is reserved at boot: run-iq3_xxs-huge-7900xtx.sh takes
-      # 24576 pages when the server starts and frees them when it stops (sudo strata-hugepages, see
-      # security.sudo.extraRules below). A boot reserve is the deterministic version of the same thing -
-      # it cannot land short on fragmentation, but the RAM is held even with no server running. To go
-      # back to it, this line is "hugepages=24576" or "hugepages=32768".
-      "hugepages=0"
-      "hugepagesz=1G"
-      "hugepages=0"
-      "iommu=pt"
-    ];
-  
-    kernel.sysctl = {
-      "vm.swappiness" = 10;
-      "vm.vfs_cache_pressure" = 200;
-      "kernel.numa_balancing" = 0;
-      };
 
     supportedFilesystems = [
       "bcachefs"
@@ -119,22 +74,6 @@ in
       type = "hard";
       item = "memlock";
       value = "unlimited";
-    }
-  ];
-
-  # The only root command the Strata run scripts may use, and the only one without a password.
-  # Without it the runner would sit on a sudo password prompt at every start (sudo -n asks for one
-  # on this PC today).
-  security.sudo.extraRules = [
-    {
-      users = [ "tina" ];
-      runAs = "root";
-      commands = [
-        {
-          command = "${strataHugepages}/bin/strata-hugepages";
-          options = [ "NOPASSWD" ];
-        }
-      ];
     }
   ];
 
