@@ -1,12 +1,12 @@
-{ pkgs, ... }: {
+{ pkgs, lib, ... }: {
 
   # --- Networking ---
-  networking.hostName = "NixNas";
+  networking.hostName = lib.mkDefault "NixNas";
 
   # Enable DHCP on all interfaces to be safe
-  networking.useDHCP = false;
-  networking.interfaces.eth0.useDHCP = true;
-  networking.firewall.enable = false; # DISABLE FIREWALL FOR DEBUGGING
+  networking.useDHCP = lib.mkDefault false;
+  networking.interfaces.eth0.useDHCP = lib.mkDefault true;
+  networking.firewall.enable = lib.mkDefault false; # DISABLE FIREWALL FOR DEBUGGING
 
   # --- Entropy Fix (Fixes SSH hang) ---
   services.haveged.enable = true;
