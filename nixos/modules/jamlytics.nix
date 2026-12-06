@@ -22,11 +22,16 @@ let
   };
 in
 {
-  users.users =
-    makeUser "tina"
-    // makeUser "quinten"
-    // makeUser "amber"
-    // makeUser "romana"
-    // makeUser "xlr8"
-    // makeUser "zvit";
+  users = {
+    groups = {
+      jamlytics = { };
+    };
+    users =
+      makeUser "tina"
+      // makeUser "quinten"
+      // makeUser "amber"
+      // makeUser "romana"
+      // makeUser "xlr8"
+      // makeUser "zvit";
+  };
 }

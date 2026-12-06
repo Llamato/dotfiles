@@ -19,10 +19,7 @@
 
   users = {
     defaultUserHome = "/mnt/raid/home";
-    groups = {
-      jamlytics = { };
-    };
-
+    
     users = {
       tina = {
         isNormalUser = true;
