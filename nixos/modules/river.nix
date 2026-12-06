@@ -1,10 +1,4 @@
 { pkgs, ... }: {
-  users.users.tina = {
-    isNormalUser = true;
-    extraGroups = [ "wheel" ]; # Enable ‘sudo’ for the user.
-    initialPassword = "llamato";
-  };
-
   xdg.terminal-exec = {
     enable = true;
     settings = {

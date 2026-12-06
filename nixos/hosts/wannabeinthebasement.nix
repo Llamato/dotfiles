@@ -125,7 +125,7 @@ in
       tina = {
         isNormalUser = true;
         description = "tina";
-        initialPassword = "llamato";
+        initialPassword = "6301";
         extraGroups = [
           "networkmanager"
           "wheel"

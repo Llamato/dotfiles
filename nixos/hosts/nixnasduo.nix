@@ -29,7 +29,7 @@
     tina = {
       isNormalUser = true;
       description = "Tina";
-      password = "llamato";
+      password = "6301";
       extraGroups = [
         "networkmanager"
         "wheel"
