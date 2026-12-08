@@ -1,0 +1,228 @@
+From 42343d26ccbc40aed18c004bd7a3a941472e1d39 Mon Sep 17 00:00:00 2001
+From: Llamato <tguessbacher@gmx.de>
+Date: Sat, 5 Dec 2026 21:43:55 +0100
+Subject: [PATCH] thunderbolt: apple: make the unapplied ACIO PCIe adapter
+ tunable reachable
+
+The ACIO node carries an apple,tunable-pcie-adapter from the ADT, but the
+driver only parses and applies it when the node also exposes a memory
+window named "pcie-adapter", looked up with platform_get_resource_byname().
+On t6000/t8103 the node has only "rc" and "sram", so that block never
+runs and the tunable is never written.
+
+t6001's entry is offset 0x1008 against the 0xc000-byte rc window and
+apple,tunable-rc never touches that range, so the adapter block plausibly
+starts at rc+0x1000, but which base is correct is unproven.  Parse the
+tunable against rc so its mask/value survive, and expose two runtime
+knobs to read and apply it at a caller-chosen offset instead of guessing:
+
+  pcie_adapter_read  - hex offset in the rc window, prints the value
+  pcie_adapter_apply - hex offset, writes (old & ~mask) | value
+
+Nothing is applied automatically and no register is touched at probe time.
+---
+ drivers/thunderbolt/apple.c | 181 ++++++++++++++++++++++++++++++++++++
+ 1 file changed, 181 insertions(+)
+
+diff --git a/drivers/thunderbolt/apple.c b/drivers/thunderbolt/apple.c
+index fcb4602e8cc3..cfb7ccbb64c7 100644
+--- a/drivers/thunderbolt/apple.c
++++ b/drivers/thunderbolt/apple.c
+@@ -460,6 +460,144 @@ module_param(t6050_sleep_pcie, int, 0644);
+ MODULE_PARM_DESC(t6050_sleep_pcie,
+ 		 "T6050: PCIe devices tunnelled through a dock at a firmware sleep: 0 keep the port up (sleep refused), 1 remove unused NVMe storage in order (default), 2 also storage in use");
+ 
++/*
++ * The ACIO node carries an "apple,tunable-pcie-adapter" from the ADT, but the
++ * driver can only apply it when the node also exposes a "pcie-adapter" memory
++ * window, and it looks that up by name:
++ *
++ *	adapter = platform_get_resource_byname(pdev, IORESOURCE_MEM, "pcie-adapter");
++ *	if (adapter) { ...parse the tunable against it... }
++ *
++ * On t6000/t8103 the node has only "rc" and "sram", so the block is skipped
++ * and the tunable is never written -- there is no "applying PCIe adapter
++ * tunable" line in dmesg either. The tunable's offsets do fit inside "rc"
++ * (t6001's entry is offset 0x1008 against an 0xc000 window) and "apple,tunable-rc"
++ * never touches that range, so the adapter block plausibly begins at rc+0x1000.
++ * Which base is right is unproven, so nothing is applied automatically: these
++ * two knobs only exist to interrogate the hardware from userland.
++ *
++ * All three ACIO instances carry the same tunable, so the knobs take an instance
++ * index as well, and each instance is logged at probe with the tunnel node it
++ * owns; only one of them has an endpoint (the NIC) behind it.
++ *
++ *   echo 0:0x1008 > /sys/module/thunderbolt_apple/parameters/pcie_adapter_read
++ *       print the value at pcie-adapter+offset of that instance, change nothing
++ *   echo 0:0x1008 > /sys/module/thunderbolt_apple/parameters/pcie_adapter_apply
++ *       write (old & ~mask) | value from apple,tunable-pcie-adapter there
++ */
++#define APPLE_CIO_PCIE_RC_MAX 4
++/*
++ * The PCIe adapter is a 0x4000 window of its own, at rc + 0x384000. Every SoC
++ * whose acio sits at 0x7_01ac0000 declares exactly that (t8122 uses the same
++ * unit address as t6001; t8103/t8112/t8132/t6030/t6040/t6050 agree on the
++ * offset), but the t6000 DT carries only "rc" and "sram", so the driver has
++ * no window here and never applies apple,tunable-pcie-adapter. Its tunable
++ * offsets are relative to this window, not to rc: rc+0x1008 is not a register,
++ * and reading it hangs the ACIO.
++ */
++#define APPLE_CIO_PCIE_ADAPTER_OFF	0x384000UL
++#define APPLE_CIO_PCIE_ADAPTER_SIZE	0x4000UL
++
++struct apple_cio_pcie_rc {
++	void __iomem *base;	/* the pcie-adapter window, not rc */
++	u32 mask;
++	u32 value;
++};
++
++static struct apple_cio_pcie_rc apple_cio_pcie_rcs[APPLE_CIO_PCIE_RC_MAX];
++static int apple_cio_pcie_rcs_nr;
++
++/*
++ * "<index>:<hex offset>". Every ACIO instance carries the same tunable, so the
++ * index picks which port to touch: the instances are logged at probe with the
++ * tunnel node they own, and only one of them has an endpoint behind it.
++ */
++static int apple_cio_pcie_rc_lookup(const char *val,
++				    struct apple_cio_pcie_rc **out,
++				    unsigned long *off)
++{
++	char idxbuf[16];
++	const char *sep = strchr(val, ':');
++	size_t len;
++	unsigned int idx;
++	int ret;
++
++	if (!sep)
++		return -EINVAL;
++	len = sep - val;
++	if (!len || len >= sizeof(idxbuf))
++		return -EINVAL;
++	memcpy(idxbuf, val, len);
++	idxbuf[len] = '\0';
++
++	ret = kstrtouint(idxbuf, 0, &idx);
++	if (ret)
++		return ret;
++	ret = kstrtoul(sep + 1, 0, off);
++	if (ret)
++		return ret;
++	if (idx >= apple_cio_pcie_rcs_nr)
++		return -ENODEV;
++	if (*off > APPLE_CIO_PCIE_ADAPTER_SIZE - 4 || (*off & 3))
++		return -EINVAL;
++
++	*out = &apple_cio_pcie_rcs[idx];
++	return 0;
++}
++
++static int apple_cio_pcie_adapter_read_set(const char *val,
++					   const struct kernel_param *kp)
++{
++	struct apple_cio_pcie_rc *rc;
++	unsigned long off;
++	int ret;
++
++	ret = apple_cio_pcie_rc_lookup(val, &rc, &off);
++	if (ret)
++		return ret;
++
++	pr_info("apple-cio: pcie-adapter+0x%04lx = 0x%08x\n", off,
++		readl(rc->base + off));
++	return 0;
++}
++
++static const struct kernel_param_ops apple_cio_pcie_adapter_read_ops = {
++	.set = apple_cio_pcie_adapter_read_set,
++};
++module_param_cb(pcie_adapter_read, &apple_cio_pcie_adapter_read_ops, NULL, 0644);
++MODULE_PARM_DESC(pcie_adapter_read,
++		 "<index>:<hex offset> in an ACIO pcie-adapter window to read back (writes nothing)");
++
++static int apple_cio_pcie_adapter_apply_set(const char *val,
++					    const struct kernel_param *kp)
++{
++	struct apple_cio_pcie_rc *rc;
++	unsigned long off;
++	u32 old, new, back;
++	int ret;
++
++	ret = apple_cio_pcie_rc_lookup(val, &rc, &off);
++	if (ret)
++		return ret;
++
++	old = readl(rc->base + off);
++	new = (old & ~rc->mask) | rc->value;
++	writel(new, rc->base + off);
++	back = readl(rc->base + off);
++	pr_info("apple-cio: pcie-adapter+0x%04lx 0x%08x -> 0x%08x (mask 0x%08x val 0x%08x), readback 0x%08x\n",
++		off, old, new, rc->mask, rc->value, back);
++	return 0;
++}
++
++static const struct kernel_param_ops apple_cio_pcie_adapter_apply_ops = {
++	.set = apple_cio_pcie_adapter_apply_set,
++};
++module_param_cb(pcie_adapter_apply, &apple_cio_pcie_adapter_apply_ops, NULL, 0644);
++MODULE_PARM_DESC(pcie_adapter_apply,
++		 "<index>:<hex offset> in an ACIO pcie-adapter window to apply apple,tunable-pcie-adapter to");
++
++
++
+ /*
+  * TEST, from a macOS sleep and wake with a dock on the right port (two tunnelled displays, a
+  * PCIe and a USB tunnel). Two things macOS has that the port's power-off above did not:
+@@ -5325,6 +5463,49 @@ static int apple_cio_probe(struct platform_device *pdev)
+ 							PTR_ERR(acio->pcie_adapter_tunable),
+ 							"Unable to load PCIe adapter tunable\n");
+ 			}
++		} else {
++			/*
++			 * No "pcie-adapter" window on t6000/t8103, so the block above
++			 * never ran and apple,tunable-pcie-adapter is parsed nowhere.
++			 * Parse it against "rc" (its offsets fit, see the knobs above),
++			 * keep the values for the runtime knobs, and log what the two
++			 * candidate bases currently hold. Nothing is applied here.
++			 */
++			struct apple_tunable *tunable;
++
++			tunable = devm_apple_tunable_parse(dev, acio->np,
++							  "apple,tunable-pcie-adapter",
++							  acio->rc_res);
++			if (IS_ERR(tunable)) {
++				if (PTR_ERR(tunable) != -ENOENT)
++					dev_warn(dev, "no PCIe adapter window and the tunable did not parse: %ld\n",
++						 PTR_ERR(tunable));
++			} else if (tunable->sz) {
++				int idx = apple_cio_pcie_rcs_nr;
++
++				if (idx < APPLE_CIO_PCIE_RC_MAX) {
++					phys_addr_t pa = acio->rc_res->start +
++							 APPLE_CIO_PCIE_ADAPTER_OFF;
++					struct apple_cio_pcie_rc *rc = &apple_cio_pcie_rcs[idx];
++
++					rc->base = devm_ioremap(dev, pa,
++								 APPLE_CIO_PCIE_ADAPTER_SIZE);
++					if (!rc->base) {
++						dev_warn(dev, "cannot map the PCIe adapter window at %pa\n", &pa);
++					} else {
++						rc->mask = tunable->values[0].mask;
++						rc->value = tunable->values[0].value;
++						/* No reads here: the ACIO is not powered at
++						 * probe time and touching its registers now
++						 * can hang the bus. */
++						dev_info(dev, "PCIe adapter window absent; mapped %pa as instance %d for %s (offset 0x%04x, mask 0x%08x val 0x%08x)\n",
++							 &pa, idx,
++							 acio->pcie_tunnel_np ? acio->pcie_tunnel_np->full_name : "no tunnel",
++							 tunable->values[0].offset, rc->mask, rc->value);
++						apple_cio_pcie_rcs_nr++;
++					}
++				}
++			}
+ 		}
+ 	}
+ 
+-- 
+2.56.0
+

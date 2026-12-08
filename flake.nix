@@ -358,6 +358,7 @@
                 aurora.nixosModules.installed
                 ./nixos/modules/aurora.nix
                 ./nixos/modules/aqc113.nix
+                ./nixos/modules/aqc113-10g-perf.nix
                 ./nixos/modules/modelm.nix
 
                 ./nixos/workspace/dev.nix

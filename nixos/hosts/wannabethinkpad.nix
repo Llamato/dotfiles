@@ -11,6 +11,9 @@ in
 
   system.stateVersion = "26.05";
 
+  # Bootloader
+  boot.loader.grub.configurationLimit = lib.mkForce 2;
+
   # Nix
   #nix.config.trusted-users = [ "root" "tina" ];
   nixpkgs.config.allowUnfree = true;

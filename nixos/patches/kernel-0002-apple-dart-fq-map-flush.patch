@@ -1,0 +1,64 @@
+From: local <local@localhost>
+Subject: [PATCH][EXPERIMENTAL] iommu/apple-dart: skip the per-map TLB
+  invalidate for flush-queue domains
+
+Measured on an M1 Max with an AQC113 10GbE adapter behind a Thunderbolt
+PCIe-C tunnel (iommu group 27, one CIO DART for the whole tunnel).
+
+perf on a pktgen TX run (4900 byte frames, one queue) showed the packet
+path spending nearly half of its time in a TLB invalidate triggered by
+the *map* side:
+
+  51.0% aq_nic_map_skb -> dma_map_page_attrs -> iommu_map
+   \-47.7% apple_dart_iotlb_sync_map
+          -> apple_dart_domain_flush_tlb_range
+          -> apple_dart_t8110_hw_tlb_command_range
+
+The range invalidate is polled busy under a spinlock with IRQs off
+(apple_dart_t8110_tlb_wait, DART_T8110_FLUSH_BUSY_TIMEOUT), so map
+operations serialise machine-wide at roughly 150k/s. With 4 KiB DMA
+pages that caps the tunnel at about 5 Gbit/s no matter how many queues,
+flows or cores the NIC uses, and it is why receive sits at 2.5 Gbit/s.
+
+Enabling the flush queue (echo DMA-FQ > /sys/kernel/iommu_groups/27/type,
+or iommu.strict=0) removes only the unmap-side invalidates and measured
++50% on the TX path (3.11 -> 4.62 Gbit/s), while the map-side flush grew
+to 61% of the profile. It is redundant there: dma-iommu keeps freed
+IOVAs in the flush queue until fq_flush_timeout() has issued
+flush_iotlb_all() on the domain, so an IOVA that reaches iommu_map() was
+either never translated or was recycled behind that full flush.
+
+Strict (non-FQ) domains keep the current behaviour untouched.
+
+Needs review: the argument relies on flush_iotlb_all() really clearing
+cached miss entries on every DART generation, and on the FQ grace period
+already being an accepted weakening of DMA isolation. Pair it with
+iommu.strict=0; without a flush queue this changes nothing.
+---
+diff --git a/drivers/iommu/apple-dart.c b/drivers/iommu/apple-dart.c
+index bf7a4fc0807f..0a160ba03d3e 100644
+--- a/drivers/iommu/apple-dart.c
++++ b/drivers/iommu/apple-dart.c
+@@ -3029,6 +3029,22 @@ static int apple_dart_iotlb_sync_map(struct iommu_domain *domain,
+ 
+ 	if (!size || iova + size - 1 < iova)
+ 		return -EINVAL;
++
++	/*
++	 * A flush queue hands an IOVA back to the allocator only after
++	 * fq_flush_timeout() has run flush_iotlb_all() over the whole domain,
++	 * so a mapping created here can only land on an IOVA that was either
++	 * never translated or was recycled behind that full flush: no live
++	 * TLB entry can name it yet. Skip the per-map range invalidate then.
++	 *
++	 * On T600x and older it costs several microseconds polled under a
++	 * spinlock with IRQs off, which serialises every queue of every
++	 * device on the DART: a Thunderbolt NIC tops out near 150k map
++	 * operations per second, i.e. ~5 Gbit/s with 4 KiB pages, and that
++	 * cap is what keeps a 10GbE adapter at a third of line rate.
++	 */
++	if (domain->type == IOMMU_DOMAIN_DMA_FQ)
++		return 0;
+ 	apple_dart_v27_domain_hold(to_dart_domain(domain));
+ 	ret = apple_dart_domain_flush_tlb_range(to_dart_domain(domain), true,
+ 					     iova, iova + size - 1);
