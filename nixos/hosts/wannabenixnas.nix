@@ -1,4 +1,6 @@
-{ pkgs, ... }: {
+{ pkgs, lib, config, ... }: let
+  semisecrets = (import ../../semisecrets.nix { inherit config lib pkgs; });
+in {
 
   #Nixos version the system was originally installed with.
   #Do not change without full reinstall!
@@ -71,9 +73,13 @@
   #nix.buildMachines = ["192.168.3.11" "192.168.3.14" "192.168.3.241"];
   nix.distributedBuilds = true;
 
+  #No sandbox
+  nix.settings.sandbox = false;
+
   #Users
   users.users = {
     root.password = "root";
+    root.openssh.authorizedKeys.keys = semisecrets.semisecrets.tina.keys.ssh;
     tina = {
       isNormalUser = true;
       description = "Tina";
@@ -86,13 +92,10 @@
         "docker"
         "qdiskinfo"
       ];
-      openssh.authorizedKeys.keys = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINmuHyyOtAxG1GSuqIoeeGfV8XfLQGzS6zalYuAumlD+ tina_modern"
-        #"ssh-falcon1024 AAAADnNzaC1mYWxjb24xMDI0AAAHAQqaziOEHQMfjzzldpYUP3+mYzpujWGR8IvWrIJtdHyjFHdt61Q9UGj3QAdLcjQGXk1xcW0l6+2kHi1IZXh/y35BTixUj+sdsehlqGOnhWFkPepJonQkRm>
-        #"ssh-falcon512 AAAADXNzaC1mYWxjb241MTIAAAOBCYselVfYAiMNMr/352O5W05OFNCDgR/VQOKtihMduSTDbZFYUxXU+b8Kh3IBg9A3aw0FcMp6PayAiu5oV5WL0zdoivJP1pGakIKUdFhdFCH9xtfIiJGQP9b>
-      ];
+      openssh.authorizedKeys.keys = semisecrets.semisecrets.tina.keys.ssh;
     };
   };
+
   #Packages
   environment.systemPackages = with pkgs; [
     htop
