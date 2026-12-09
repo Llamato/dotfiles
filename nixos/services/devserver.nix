@@ -45,6 +45,7 @@
     nodejs
     (pkgs.callPackage ../packages/serial-tether/package.nix { })
     jq
+    e2fsprogs
   ];
 
   # clangd service

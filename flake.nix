@@ -6,7 +6,8 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-llamato.url = "github:llamato/nixpkgs/master";
-
+    nixpkgs2511.url = "github:nixos/nixpkgs/nixos-25.11";
+    
     #nix darwin package repos
     nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
     nix-darwin.url = "github:LnL7/nix-darwin/nix-darwin-26.05";
@@ -67,6 +68,7 @@
       self,
       nixpkgs,
       nixpkgs-unstable,
+      nixpkgs2511,
       nix-darwin,
       apple-silicon,
       aurora,
@@ -463,7 +465,7 @@
             ];
           };
 
-          wannabenixnas = nixpkgs.lib.nixosSystem {
+          wannabenixnas = nixpkgs2511.lib.nixosSystem {
             system = "aarch64-linux";
             specialArgs = { inherit inputs outputs; };
             modules = [

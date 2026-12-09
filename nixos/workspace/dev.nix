@@ -71,6 +71,7 @@ in
     copyq
     micro
     cmake ninja gcc
+    e2fsprogs
   ];
 
   # clangd service

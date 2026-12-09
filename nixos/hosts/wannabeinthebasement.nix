@@ -195,7 +195,6 @@ in
     ipmitool
     pciutils
     lshw
-    e2fsprogs
     minicom
     sysstat
     iotop
