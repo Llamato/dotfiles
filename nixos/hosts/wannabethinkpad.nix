@@ -92,16 +92,23 @@ in
   services.pulseaudio = {
     enable = false;
 
-    # Daemon configuration to fix auto-regulation
+  # Daemon configuration to fix auto-regulation
     extraConfig = ''
       # Disable echo cancellation/AGC
       unload-module module-echo-cancel
       load-module module-echo-cancel aec_method=webrtc aec_args="analog_gain_control=0,digital_gain_control=0"
-
       load-module module-bluetooth-policy
       load-module module-bluetooth-discover
     '';
   };
+
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    pulse.enable = true;
+    wireplumber.enable = true;
+  };
+
 
   # Enable the KDE Plasma Desktop Environment.
   services.displayManager.sddm.enable = false;

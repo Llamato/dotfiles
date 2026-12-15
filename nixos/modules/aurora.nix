@@ -93,4 +93,6 @@ in
   #aurora.desktop = "minimal";
   programs.steam.enable = false;
   aurora.fexMesa.enable = false;
+  aurora.speakerguardd.v2.enable = false;
+  aurora.speakers.stack = "speakersafetyd";
 }
