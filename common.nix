@@ -17,6 +17,7 @@ in
       ];
       extra-trusted-public-keys = [
         "192.168.3.14-1:WN5/PjgQlzQ+PSDMXjv+B5rXKzkFtRg1+/UkAmnEvkM="
+        "wannabeonyxkey:CXdhCpPrgYrBikViE0s2izBdg0KuwyK5K9LFhkZ6zfQ="
       ];
       trusted-users = [
         "root"

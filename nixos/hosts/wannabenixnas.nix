@@ -3,7 +3,6 @@
 in {
 
   #Nixos version the system was originally installed with.
-  #Do not change without full reinstall!
   system.stateVersion = "22.05";
 
   #Networking
