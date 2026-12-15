@@ -321,13 +321,10 @@
                     address = "10.10.0.4";
                   } # piyush
                   {
-                    # matches ~/wg-clients/wannabeonyx-private.txt (wg pubkey output).
                     publicKey = "wncstUP1Jet5xt6jaaH5vb9Cn1U8olw8WcdnCme16Hg=";
                     address = "10.10.0.5";
                   } # Tina
                   {
-                    # Tina's phone; keypair generated 2026-12-04 with wg genkey,
-                    # private half in ~/wg-clients/tina-phone-private.txt.
                     publicKey = "8AJ4ElmJGXhAwA4y0yGTLm8frOYxcUgj2dM8f/X3nzg=";
                     address = "10.10.0.6";
                   } # Tina-Phone
@@ -365,6 +362,7 @@
                 ./nixos/modules/modelm.nix
 
                 ./nixos/workspace/dev.nix
+                ./nixos/workspace/eda.nix
                 #./nixos/workspace/3d.nix
                 ./nixos/workspace/office.nix
                 ./nixos/workspace/communications.nix
