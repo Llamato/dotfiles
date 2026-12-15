@@ -9,6 +9,7 @@
     nfs-utils
     ffmpeg
     gimp3
+    krita
     rawtherapee
     darktable
     exiftool
