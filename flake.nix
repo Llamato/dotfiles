@@ -360,6 +360,7 @@
                 ./nixos/modules/aqc113.nix
                 ./nixos/modules/aqc113-10g-perf.nix
                 ./nixos/modules/modelm.nix
+                ./nixos/modules/cosmic.nix
 
                 ./nixos/workspace/dev.nix
                 ./nixos/workspace/eda.nix
