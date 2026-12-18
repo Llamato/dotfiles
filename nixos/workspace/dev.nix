@@ -72,6 +72,7 @@ in
     micro
     cmake ninja gcc
     e2fsprogs
+    libclang
   ];
 
   # clangd service
