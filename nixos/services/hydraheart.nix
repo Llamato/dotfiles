@@ -41,4 +41,9 @@
   nixpkgs.config.permittedInsecurePackages = [
     "hydra-0-unstable-2026-03-13"
   ];
+  programs.ssh.knownHosts."github.com".publicKeys = [
+    {
+      key = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+    }
+  ];
 }
