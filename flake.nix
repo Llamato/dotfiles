@@ -8,6 +8,7 @@
     nixpkgs-llamato.url = "github:llamato/nixpkgs/master";
     nixpkgs2605.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs2511.url = "github:nixos/nixpkgs/nixos-25.11";
+    nixpkgs-jamlytics.url = "git+ssh://git@github.com/Jamlytics/nixpkgs.git?ref=main";
     
     #nix darwin package repos
     nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
@@ -30,7 +31,7 @@
 
     #logitech
     /*openlogi = {
-      url = "github:AprilNEA/OpenLogi";
+      url = "github:AprilNEA/OpenLogi"; 
       inputs.nixpkgs.follows = "nixpkgs";
     };*/
 
@@ -207,7 +208,7 @@
               ./nixos/hosts/wannabeonyx.nix
               ./nixos/hosts/wannabeonyx-hw.nix
 
-              {
+              /*{
                 nixpkgs = { 
                   hostPlatform = {
                     system = "x86_64-linux";
@@ -216,15 +217,16 @@
                   };
                   overlays =  [ disableTestsOverlay ];
                 };
-              }
+              }*/
 
               #openlogi.nixosModules.default
               strata-nix.nixosModules.default
 
               ./nixos/services/commenssh.nix
-              ./nixos/services/strata.nix
 
+              ./nixos/workspace/qssh.nix
               ./nixos/workspace/hyprland.nix
+              ./nixos/workspace/communications.nix
               ./nixos/workspace/dev.nix
               ./nixos/workspace/reveng.nix
               ./nixos/workspace/eda.nix
@@ -298,6 +300,7 @@
 
               ./nixos/modules/steamserver.nix
 
+              ./nixos/services/qssh.nix
               ./nixos/services/nfs.nix
               ./nixos/services/virtualmaschines.nix
               ./nixos/services/devserver.nix
@@ -442,9 +445,9 @@
               ./nixos/hosts/wannaberiscv-hw.nix
 
               ./nixos/workspace/dev.nix
-              #./nixos/workspace/3d.nix
+              ./nixos/workspace/3d.nix
               ./nixos/workspace/office.nix
-              #./nixos/workspace/media.nix
+              ./nixos/workspace/media.nix
               ./nixos/workspace/monitoring.nix
               ./nixos/workspace/benchmark.nix
             ];
