@@ -1,14 +1,13 @@
 {
+  inputs,
   pkgs,
   ...
 }:
 {
-  #Quantum
-  imports = [ ../modules/oqs-openssh.nix ];
 
   #Client
   programs.ssh = {
-    package = pkgs.oqs-openssh;
+    package = inputs.nixpkgs-jamlytics.legacyPackages.x86_64-linux.oqs-openssh;
     kexAlgorithms = [
       "mlkem768x25519-sha256"
       "sntrup761x25519-sha512"

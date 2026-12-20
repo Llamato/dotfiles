@@ -1,8 +1,5 @@
 { pkgs, ... }: {
-
-  #Quantum
-  imports = [ ../modules/oqs-openssh.nix ];
-
+  
   services.openssh = {
     package = pkgs.oqs-openssh;
     enable = true;

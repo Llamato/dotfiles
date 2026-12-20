@@ -1,6 +1,6 @@
-{ pkgs, ... }: {
+{ inputs, pkgs, ... }: {
   services.openssh = {
-    package = pkgs.openssh;
+    package = inputs.nixpkgs-jamlytics.legacyPackages.x86_64-linux.oqs-openssh;
     enable = true;
     services.openssh.allowSFTP = true;
     ports = [ 22 ];
