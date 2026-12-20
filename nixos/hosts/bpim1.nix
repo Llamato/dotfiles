@@ -75,6 +75,7 @@ in
     atftp
     python313
     python313Packages.spidev
+    dtc
     (pkgs.callPackage ../packages/serial-tether/package.nix { })
   ];
 
