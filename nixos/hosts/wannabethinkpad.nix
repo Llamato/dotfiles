@@ -29,7 +29,8 @@ in
   networking = {
     hostName = "wannabethinkpad";
     networkmanager.enable = true;
-    firewall.enable = false;
+    #Somehow the firewall config is not being applied.
+    firewall.enable = true;
   };
 
   # Set your time zone.
@@ -86,6 +87,8 @@ in
   services.openssh = {
     enable = true;
     openFirewall = true;
+    settings.GatewayPorts = "yes";
+    
   };
 
   # Enable sound without pipewire.
