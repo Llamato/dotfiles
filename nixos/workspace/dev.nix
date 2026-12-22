@@ -73,6 +73,7 @@ in
     cmake ninja gcc
     e2fsprogs
     libclang
+    nix-tree
   ];
 
   # clangd service

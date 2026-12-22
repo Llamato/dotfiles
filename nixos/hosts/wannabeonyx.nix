@@ -255,7 +255,6 @@ in
     hardinfo2
     qdiskinfo
     tree
-    nix-tree
     element-desktop
     cinny-desktop
     hexedit
