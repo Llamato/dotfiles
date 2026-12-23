@@ -7,7 +7,10 @@
 let
 in
 {
-  imports = [ inputs.sops-nix.nixosModules.sops ];
+  imports = [
+    inputs.sops-nix.nixosModules.sops
+    ./nixos/modules/dbus-switch-guard.nix
+  ];
   nix = {
     #package = pkgs.lixPackageSets.stable.lix;
     optimise.automatic = true;

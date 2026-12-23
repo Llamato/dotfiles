@@ -6,8 +6,15 @@ let
   password = "llamato";
 in
 {
+  imports = [ ../modules/dbus-switch-guard.nix ];
+
   #Change this only after reinstall
   system.stateVersion = "25.05";
+
+  # Don't ship nixos-generate-config on this headless board: it pulls
+  # bcachefs-tools -> rust-bindgen -> clang -> compiler-rt, which does not
+  # cross-compile to armv7l in 26.11.
+  system.tools.nixos-generate-config.enable = false;
 
   time.timeZone = "Europe/Berlin";
   i18n.defaultLocale = "en_US.UTF-8";
@@ -31,12 +38,38 @@ in
       doCheckByDefault = false;
       doInstallCheck = false;
     };
+    overlays = [
+      (
+        final: prev:
+        prev.lib.optionalAttrs (prev.stdenv.buildPlatform != prev.stdenv.hostPlatform) {
+          fastfetch-unwrapped = prev.fastfetch-unwrapped.overrideAttrs (o: {
+            buildInputs = prev.lib.remove prev.rpm (
+              prev.lib.remove prev.enlightenment.efl o.buildInputs
+            );
+            cmakeFlags = o.cmakeFlags ++ [
+              (prev.lib.cmakeBool "ENABLE_EET" false)
+              (prev.lib.cmakeBool "ENABLE_RPM" false)
+            ];
+          });
+        }
+      )
+      # libultrahdr 1.4.0 unconditionally compiles its NEON sources on armv7l, but
+      # nixpkgs removes the -mfpu=neon compile flags. GCC 16 then fails with
+      # "target specific option mismatch". Use the scalar path on this board.
+      (_final: prev: {
+        libultrahdr = prev.libultrahdr.overrideAttrs (old: {
+          cmakeFlags = (old.cmakeFlags or [ ]) ++ [ "-DUHDR_ENABLE_INTRINSICS=OFF" ];
+        });
+      })
+    ];
   };
 
   hardware = {
     deviceTree.enable = false;
     enableRedistributableFirmware = true;
-    graphics.enable = true;
+    # Headless server; Mesa's Rust drivers don't cross-compile to armv7l
+    # in 26.11. The kernel framebuffer/serial console still work.
+    graphics.enable = false;
   };
 
   users.users = {
@@ -57,7 +90,7 @@ in
     git
     wget
     sl
-    fastfetch.minimal
+    fastfetch-unwrapped
     hyfetch
     ethtool
     mtr

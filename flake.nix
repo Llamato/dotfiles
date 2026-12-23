@@ -6,7 +6,6 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-llamato.url = "github:llamato/nixpkgs/master";
-    nixpkgs2605.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs2511.url = "github:nixos/nixpkgs/nixos-25.11";
     nixpkgs-jamlytics.url = "git+ssh://git@github.com/Jamlytics/nixpkgs.git?ref=main";
     
@@ -71,7 +70,6 @@
       nixpkgs,
       nixpkgs-unstable,
       nixpkgs2511,
-      nixpkgs2605,
       nix-darwin,
       apple-silicon,
       aurora,
@@ -481,7 +479,7 @@
             ];
           };
 
-          bpim1 = nixpkgs2605.lib.nixosSystem {
+          bpim1 = nixpkgs.lib.nixosSystem {
             specialArgs = { inherit inputs outputs; };
             modules = [
               {

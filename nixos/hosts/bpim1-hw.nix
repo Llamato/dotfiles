@@ -2,6 +2,11 @@
   boot = {
     loader = {
       grub.enable = false;
+      # U-Boot's distro boot only scans MBR-bootable partitions
+      # (`part list -bootable`). The FAT /boot partition must carry the boot
+      # flag; the root partition must not. Otherwise U-Boot boots the stale
+      # /boot/extlinux/extlinux.conf on the root filesystem and every NixOS
+      # switch appears not to persist across a reboot.
       generic-extlinux-compatible.enable = true;
     };
     initrd = {
@@ -14,6 +19,7 @@
       "systemd.unified_cgroup_hierarchy=0"
       "SYSTEMD_CGROUP_ENABLE_LEGACY_FORCE=1"
     ];
+    # xfsprogs 7.2.1 does not build on 32-bit armv7l (int64_t/long conflict).
     supportedFilesystems = lib.mkForce [
       "btrfs"
       "cifs"
@@ -22,7 +28,6 @@
       "ntfs"
       "reiserfs"
       "vfat"
-      "xfs"
     ];
     kernelModules = [
       "i2c-dev"

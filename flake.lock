@@ -642,22 +642,6 @@
         "type": "github"
       }
     },
-    "nixpkgs2605": {
-      "locked": {
-        "lastModified": 1797130576,
-        "narHash": "sha256-VF1GXjoHL7E8uEAtH7E1kifVnG+5x0iG4a144mY6tYk=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "5a607ee6fd01420237a0a0158d684219b2244c5f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
-        "ref": "nixos-26.05",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "nixpkgs_10": {
       "locked": {
         "lastModified": 1744868846,
@@ -937,7 +921,6 @@
         "nixpkgs-llamato": "nixpkgs-llamato",
         "nixpkgs-unstable": "nixpkgs-unstable_3",
         "nixpkgs2511": "nixpkgs2511",
-        "nixpkgs2605": "nixpkgs2605",
         "rom-a-dotfiles": "rom-a-dotfiles",
         "sops-nix": "sops-nix",
         "spacepilotDisplay": "spacepilotDisplay",
