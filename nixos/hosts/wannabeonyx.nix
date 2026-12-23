@@ -282,6 +282,9 @@ in
   #Space Mouse driver
   systemd.user.services.spacenavd.enable = true;
 
+  #Nix Env
+  systemd.services.nix-daemon.serviceConfig.EnvironmentFile = "/etc/nixos/nix-daemon-environment";
+
   #Disable firewall
   networking.firewall.enable = false;
 
