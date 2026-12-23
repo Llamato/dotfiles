@@ -501,7 +501,6 @@
           specialArgs = { inherit inputs outputs; };
           modules = [
             #./common.nix
-
             ./darwin/hosts/apowerbooksgrandchild.nix
           ];
         };

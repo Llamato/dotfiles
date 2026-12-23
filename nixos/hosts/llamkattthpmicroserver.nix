@@ -57,6 +57,12 @@
           "wheel"
         ];
       };
+      britta = {
+        isNormalUser = true;
+        openssh.authorizedKeys.keys = [
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKPDrD/x9R6b+rXVYVGpi6bMvk3AyiAbCU/KRxoUYLIv tina@TinasMomsNas"
+        ];
+      };
     };
   };
   environment.systemPackages = with pkgs; [
@@ -78,6 +84,12 @@
   ];
 
   #Networking
+  #networkmanager.enable = lib.mkForce false;
+  networking = {
+    firewall.enable = false;
+    useNetworkd = true;
+    useDHCP = false;
+  };
   systemd.network = {
     enable = true;
 
@@ -127,11 +139,6 @@
       };
     };
   };
-
-  #networkmanager.enable = lib.mkForce false;
-  networking.firewall.enable = false;
-  networking.useNetworkd = true;
-  networking.useDHCP = false;
 
   #Services
   services.openssh = {
