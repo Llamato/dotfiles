@@ -116,13 +116,24 @@
       mkDerivation = disableChecks prev.stdenvNoCC.mkDerivation;
     };
   };
-      pkgsForx86 = import nixpkgs {
+      # rtd1296 (Realtek RTD1296, 4x Cortex-A53) tuning. NOTE: passing `gcc` to
+      # `import nixpkgs` is silently ignored (the set still ends up with the
+      # default `--with-arch=armv8-a`), so the tuning is expressed as a platform
+      # and injected through the `nixpkgs.hostPlatform` module option instead.
+      rtd129xPlatform = {
+        system = "aarch64-linux";
+        gcc = {
+          arch = "armv8-a+crc+crypto";
+          tune = "cortex-a53";
+        };
+      };
+      x86v3 = import nixpkgs {
         localSystem = {
           system = "x86_64-linux";
           gcc.arch = "x86_64_v3";
         };
       };
-      pkgsForZen5 = import nixpkgs {
+      zen5platform = import nixpkgs {
         localSystem = {
           system = "x86_64-linux";
           gcc.arch = "znver5";
@@ -143,7 +154,7 @@
         pkgs: packagesPath:
         let
           lib = pkgs.lib;
-          system = pkgs.hostPlatform.system;
+          system = pkgs.stdenv.hostPlatform.system;
         in
         lib.filterAttrs (pname: pdrv: builtins.elem system pdrv.meta.platforms) (
           builtins.listToAttrs (
@@ -455,6 +466,8 @@
             system = "aarch64-linux";
             specialArgs = { inherit inputs outputs; };
             modules = [
+              { nixpkgs.hostPlatform = rtd129xPlatform; }
+
               ./common.nix
 
               ./nixos/hosts/nixnasduo.nix
@@ -466,10 +479,27 @@
             ];
           };
 
-          wannabenixnas = nixpkgs2511.lib.nixosSystem {
+          nixnasmono = nixpkgs.lib.nixosSystem {
             system = "aarch64-linux";
             specialArgs = { inherit inputs outputs; };
             modules = [
+              { nixpkgs.hostPlatform = rtd129xPlatform; }
+
+               ./common.nix
+
+              ./nixos/hosts/nixnasmono.nix
+              ./nixos/hosts/nixnas-hw.nix
+
+              ./nixos/modules/nixnas.nix
+            ];
+          };
+
+          wannabenixnas = nixpkgs.lib.nixosSystem {
+            system = "aarch64-linux";
+            specialArgs = { inherit inputs outputs; };
+            modules = [
+              { nixpkgs.hostPlatform = rtd129xPlatform; }
+
               ./common.nix
 
               ./nixos/hosts/wannabenixnas.nix
