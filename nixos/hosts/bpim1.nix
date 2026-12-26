@@ -115,6 +115,7 @@ in
   services = {
     openssh = {
       enable = true;
+      openFirewall = true;
       settings = {
         KbdInteractiveAuthentication = lib.mkDefault false;
         PasswordAuthentication = lib.mkDefault true;
@@ -128,21 +129,6 @@ in
     useNetworkd = false;
     useDHCP = false;
     firewall.enable = false;
-  };
-
-  systemd.network = {
-    enable = true;
-    networks."99-ethernet-default-dhcp" = {
-      matchConfig.Name = "end0";
-      networkConfig = {
-        DHCP = "yes";
-        MulticastDNS = true;
-      };
-      linkConfig = {
-        RequiredForOnline = "routable";
-        ActivationPolicy = "always-up";
-      };
-    };
   };
 
   systemd.services.bring-up-end0 = {
