@@ -74,6 +74,7 @@ in
     e2fsprogs
     libclang
     nix-tree
+    delta
   ];
 
   # clangd service
