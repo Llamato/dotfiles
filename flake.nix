@@ -5,9 +5,7 @@
     #nixos package repos
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-llamato.url = "github:llamato/nixpkgs/master";
-    nixpkgs2511.url = "github:nixos/nixpkgs/nixos-25.11";
-    nixpkgs-jamlytics.url = "git+ssh://git@github.com/Jamlytics/nixpkgs.git?ref=main";
+    #nixpkgs-jamlytics.url = "git+ssh://git@github.com/Jamlytics/nixpkgs.git?ref=main";
     
     #nix darwin package repos
     nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
@@ -69,7 +67,6 @@
       self,
       nixpkgs,
       nixpkgs-unstable,
-      nixpkgs2511,
       nix-darwin,
       apple-silicon,
       aurora,
@@ -127,7 +124,7 @@
           tune = "cortex-a53";
         };
       };
-      x86v3 = import nixpkgs {
+      x86v3platform = import nixpkgs {
         localSystem = {
           system = "x86_64-linux";
           gcc.arch = "x86_64_v3";
@@ -466,7 +463,10 @@
             system = "aarch64-linux";
             specialArgs = { inherit inputs outputs; };
             modules = [
-              { nixpkgs.hostPlatform = rtd129xPlatform; }
+              { 
+                nixpkgs.buildPlatform = "x86_64-linux";
+                nixpkgs.hostPlatform = rtd129xPlatform; 
+              }
 
               ./common.nix
 
@@ -483,7 +483,10 @@
             system = "aarch64-linux";
             specialArgs = { inherit inputs outputs; };
             modules = [
-              { nixpkgs.hostPlatform = rtd129xPlatform; }
+              { 
+                nixpkgs.buildPlatform = "x86_64-linux";
+                nixpkgs.hostPlatform = rtd129xPlatform; 
+              }
 
                ./common.nix
 
@@ -498,7 +501,10 @@
             system = "aarch64-linux";
             specialArgs = { inherit inputs outputs; };
             modules = [
-              { nixpkgs.hostPlatform = rtd129xPlatform; }
+              { 
+                nixpkgs.buildPlatform = "x86_64-linux";
+                nixpkgs.hostPlatform = rtd129xPlatform; 
+              }
 
               ./common.nix
 
