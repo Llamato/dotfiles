@@ -41,7 +41,6 @@
     p7zip
     zstd
     delta
-    binwalk
     nodejs
     (pkgs.callPackage ../packages/serial-tether/package.nix { })
     jq
