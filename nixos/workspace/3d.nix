@@ -27,11 +27,7 @@ in
   hardware.spacenavd.enable = true;
   environment.systemPackages = with pkgs; [
     krita
-    (blender.overrideAttrs (finalAttrs: prevAttrs: {
-      env = (prevAttrs.env or { }) // {
-        NIX_CFLAGS_COMPILE = "${prevAttrs.env.NIX_CFLAGS_COMPILE or ""} -march=znver5";
-      };
-    }))
+    blender
     freecad
     audacity
     spacenavd

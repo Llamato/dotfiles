@@ -1,4 +1,14 @@
 { inputs, pkgs, ... }: {
+
+  #Virtual machine
+  virtualisation.vmVariant = {
+    virtualisation = {
+      memorySize = 16384;
+      cores = 4;
+    };
+  };
+
+  #Networking
   networking = {
     hostName = "wannaberiscv";
     networkmanager.enable = true;
@@ -55,31 +65,40 @@
   services.displayManager.cosmic-greeter.enable = true;
   services.desktopManager.cosmic.enable = true;
 
-  #networking.wireless.iwd = {
-  #  enable = true;
-  #  settings.General.EnableNetworkConfiguration = true;
-  #};
+  #Wrong boot
+  services.wrong8007 = {
+    enable = true;
+  };
 
-  users.users = {
-    root.openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINmuHyyOtAxG1GSuqIoeeGfV8XfLQGzS6zalYuAumlD+ tina_modern"
-    ];
-    tina = {
-      isNormalUser = true;
-      description = "Tina";
-      extraGroups = [
-        "networkmanager"
-        "wheel"
-        "scanner"
-        "lp"
-      ];
+  users = {
+    users = {
 
-      openssh.authorizedKeys.keys = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINmuHyyOtAxG1GSuqIoeeGfV8XfLQGzS6zalYuAumlD+ tina_modern"
-        #"ssh-falcon1024 AAAADnNzaC1mYWxjb24xMDI0AAAHAQqaziOEHQMfjzzldpYUP3+mYzpujWGR8IvWrIJtdHyjFHdt61Q9UGj3QAdLcjQGXk1xcW0l6+2kHi1IZXh/y35BTixUj+sdsehlqGOnhWFkPepJonQkRm>
-        #"ssh-falcon512 AAAADXNzaC1mYWxjb241MTIAAAOBCYselVfYAiMNMr/352O5W05OFNCDgR/VQOKtihMduSTDbZFYUxXU+b8Kh3IBg9A3aw0FcMp6PayAiu5oV5WL0zdoivJP1pGakIKUdFhdFCH9xtfIiJGQP9b>
-      ];
+      root = {
+        initialPassword = "root";
+        openssh.authorizedKeys.keys = [
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINmuHyyOtAxG1GSuqIoeeGfV8XfLQGzS6zalYuAumlD+ tina_modern"
+        ];
+      };
+
+      tina = {
+        initialPassword = "llamato";
+        isNormalUser = true;
+        description = "Tina";
+        extraGroups = [
+          "networkmanager"
+          "wheel"
+          "scanner"
+          "lp"
+        ];
+
+        openssh.authorizedKeys.keys = [
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINmuHyyOtAxG1GSuqIoeeGfV8XfLQGzS6zalYuAumlD+ tina_modern"
+          #"ssh-falcon1024 AAAADnNzaC1mYWxjb24xMDI0AAAHAQqaziOEHQMfjzzldpYUP3+mYzpujWGR8IvWrIJtdHyjFHdt61Q9UGj3QAdLcjQGXk1xcW0l6+2kHi1IZXh/y35BTixUj+sdsehlqGOnhWFkPepJonQkRm>
+          #"ssh-falcon512 AAAADXNzaC1mYWxjb241MTIAAAOBCYselVfYAiMNMr/352O5W05OFNCDgR/VQOKtihMduSTDbZFYUxXU+b8Kh3IBg9A3aw0FcMp6PayAiu5oV5WL0zdoivJP1pGakIKUdFhdFCH9xtfIiJGQP9b>
+        ];
+      };
     };
   };
+    
   system.stateVersion = "25.11"; # Did you read the comment?
 }

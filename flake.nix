@@ -52,6 +52,7 @@
 
     #software made by friends
     kurogane.url = "github:0x48piraj/kurogane/master";
+    wrong8007.url = "github:llamato/wrong8007/ko.cer.patch";
     devnotify = {
       url = "github:ShyAssassin/devnotify";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -71,6 +72,7 @@
       apple-silicon,
       aurora,
       strata-nix,
+      wrong8007,
       ...
     }@inputs:
     let
@@ -449,6 +451,8 @@
 
               ./nixos/hosts/wannaberiscv.nix
               ./nixos/hosts/wannaberiscv-hw.nix
+
+              wrong8007.nixosModules.default
 
               ./nixos/workspace/dev.nix
               ./nixos/workspace/3d.nix
