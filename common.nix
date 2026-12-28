@@ -47,6 +47,7 @@ in
       allow-import-from-derivation = true;
       connect-timeout = 1;
       auto-allocate-uids = true;
+      keep-outputs = true;
     };
   };
   nixpkgs = {
