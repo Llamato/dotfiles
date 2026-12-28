@@ -31,7 +31,6 @@
     clinfo
     kmod
     dtc
-    python3
     nmap
     meld
     file
