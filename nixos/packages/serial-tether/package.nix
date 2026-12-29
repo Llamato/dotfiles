@@ -30,6 +30,7 @@ rustPlatform.buildRustPackage {
     ];
     mainProgram = "tether";
     maintainers = with lib.maintainers; [ llamato ];
-    platforms = lib.platforms.unix;
+    platforms = with lib.platforms; linux ++ darwin;
+    sourceProvenance = lib.sourceTypes.fromSource;
   };
 }

@@ -76,7 +76,8 @@ stdenv.mkDerivation rec {
     description = "HPE Smart Storage Administrator CLI";
     homepage = "https://www.hpe.com/";
     license = licenses.unfree;
+    sourceProvenance = lib.sourceTypes.binaryNativeCode;
+    maintainers = with maintainers; [ llamato ];
     platforms = [ "x86_64-linux" ];
-    #maintainers = with maintainers; [ llamato ];
   };
 }
