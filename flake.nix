@@ -115,60 +115,56 @@
       mkDerivation = disableChecks prev.stdenvNoCC.mkDerivation;
     };
   };
-      # rtd1296 (Realtek RTD1296, 4x Cortex-A53) tuning. NOTE: passing `gcc` to
-      # `import nixpkgs` is silently ignored (the set still ends up with the
-      # default `--with-arch=armv8-a`), so the tuning is expressed as a platform
-      # and injected through the `nixpkgs.hostPlatform` module option instead.
-      rtd129xPlatform = {
-        system = "aarch64-linux";
-        gcc = {
-          arch = "armv8-a+crc+crypto";
-          tune = "cortex-a53";
-        };
+    rtd129xPlatform = {
+      system = "aarch64-linux";
+      gcc = {
+        arch = "armv8-a+crc+crypto";
+        tune = "cortex-a53";
       };
-      x86v3platform = import nixpkgs {
-        localSystem = {
-          system = "x86_64-linux";
-          gcc.arch = "x86_64_v3";
-        };
+    };
+    x86v3platform = import nixpkgs {
+      localSystem = {
+        system = "x86_64-linux";
+        gcc.arch = "x86_64_v3";
       };
-      zen5platform = import nixpkgs {
-        localSystem = {
-          system = "x86_64-linux";
-          gcc.arch = "znver5";
-          gcc.tune = "znver5";
-        };
+    };
+    zen5platform = import nixpkgs {
+      localSystem = {
+        system = "x86_64-linux";
+        gcc.arch = "znver5";
+        gcc.tune = "znver5";
+      };
+      config.allowUnfree = true;
+      overldays = [ disableTestsOverlay ];
+    };
+    pkgsCrossFor =
+      system:
+      import nixpkgs {
+        inherit system;
+        localSystem = "x86_64-linux";
+        crossSystem = system;
         config.allowUnfree = true;
-        overldays = [ disableTestsOverlay ];
       };
-      pkgsCrossFor =
-        system:
-        import nixpkgs {
-          inherit system;
-          localSystem = "x86_64-linux";
-          crossSystem = system;
-          config.allowUnfree = true;
-        };
-      makePackagesInPathWith =
-        pkgs: packagesPath:
-        let
-          lib = pkgs.lib;
-          system = pkgs.stdenv.hostPlatform.system;
-        in
-        lib.filterAttrs (pname: pdrv: builtins.elem system pdrv.meta.platforms) (
-          builtins.listToAttrs (
-            map
-              (packageName: {
-                name = packageName;
-                value = pkgs.callPackage "${packagesPath}/${packageName}/package.nix" { };
-              })
-              (
-                builtins.attrNames (
-                  lib.filterAttrs (name: value: value == "directory") (builtins.readDir packagesPath)
-                )
-              )
+    makePackagesInPathWith =
+      pkgs: packagesPath:
+      let
+        lib = pkgs.lib;
+        system = pkgs.stdenv.hostPlatform.system;
+      in
+      lib.filterAttrs (pname: pdrv: builtins.elem system pdrv.meta.platforms) (
+        builtins.listToAttrs (
+          map
+          (packageName: {
+            name = packageName;
+            value = pkgs.callPackage "${packagesPath}/${packageName}/package.nix" { };
+          })
+          (
+            builtins.attrNames (
+              lib.filterAttrs (name: value: value == "directory") (builtins.readDir packagesPath)
+            )
           )
-        );
+        )
+      );
     in
     {
       packages = forAllSystems (system: makePackagesInPathWith (pkgsFor system) ./nixos/packages);
@@ -315,7 +311,7 @@
               ./nixos/services/storageserver.nix
               ./nixos/services/murmur.nix
               #./nixos/services/qbittorrent-nox.nix
-              ./nixos/services/hydrastomach.nix
+              #./nixos/services/hydrastomach.nix
 
               (import ./nixos/services/wireguard.nix {
                 peers = [
@@ -475,11 +471,12 @@
               ./common.nix
 
               ./nixos/hosts/nixnasduo.nix
-              ./nixos/hosts/nixnas-hw.nix
+              ./nixos/hosts/nixnasduo-hw.nix
 
               ./nixos/modules/nixnas.nix
 
               #./nixos/services/qbittorrent-nox.nix
+              ./nixos/services/hydrastomach.nix
             ];
           };
 

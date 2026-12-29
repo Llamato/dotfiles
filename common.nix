@@ -16,11 +16,12 @@ in
     optimise.automatic = true;
     settings = {
       extra-substituters = [
-        #"http://homelab.llamato.dev:5000"
+        "http://homelab.llamato.dev:5000"
       ];
       extra-trusted-public-keys = [
         "192.168.3.14-1:WN5/PjgQlzQ+PSDMXjv+B5rXKzkFtRg1+/UkAmnEvkM="
         "wannabeonyxkey:CXdhCpPrgYrBikViE0s2izBdg0KuwyK5K9LFhkZ6zfQ="
+        "hydrastomach:F7kYq6IN9AOTFNtvQ1f6GvoRMFGgcA4YEinI9cSz1Cc="
       ];
       trusted-users = [
         "root"

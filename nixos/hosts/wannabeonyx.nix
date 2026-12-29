@@ -79,10 +79,10 @@ in
 
   networking.hostName = "wannabeonyx";
 
-  # Set your time zone.
+  #set your time zone.
   time.timeZone = "Europe/Berlin";
 
-  # Select internationalisation properties.
+  #select internationalisation properties.
   i18n = {
     defaultLocale = "en_US.UTF-8";
     extraLocaleSettings = {
@@ -98,7 +98,7 @@ in
     };
   };
 
-  # Enable the KDE Plasma Desktop Environment.
+  #enable desktop environments
   services.displayManager.sddm.enable = true;
   services.desktopManager.plasma6.enable = true;
   services.flatpak.enable = true;
@@ -170,36 +170,36 @@ in
     };
   };
 
-  security.rtkit.enable = true;
+  security = {
+    rtkit.enable = true;
+    pam.services.kwallet.enable = true;
+  };
 
-  # Enable Kwallet for GPG
-  security.pam.services.kwallet.enable = true;
-
-  # Define a user account. Don't forget to set a password with ‘passwd’.
-  users.users = {
-    root.openssh.authorizedKeys.keys = semisecrets.semisecrets.tina.keys.ssh;
-    tina = {
-      isNormalUser = true;
-      description = "Tina";
-      extraGroups = [
-        "jamlytics"
-        "users"
-        "networkmanager"
-        "wheel"
-        "scanner"
-        "lp"
-        "docker"
-        "dialout"
-      ];
-      openssh.authorizedKeys.keys = semisecrets.semisecrets.tina.keys.ssh;
+  users = {
+    groups.jamlytics = {
+      gid = 989;
+    };
+    users = {
+      root.openssh.authorizedKeys.keys = semisecrets.semisecrets.tina.keys.ssh;
+      tina = {
+        isNormalUser = true;
+        description = "Tina";
+        extraGroups = [
+          "jamlytics"
+          "users"
+          "networkmanager"
+          "wheel"
+          "scanner"
+          "lp"
+          "docker"
+          "dialout"
+        ];
+        openssh.authorizedKeys.keys = semisecrets.semisecrets.tina.keys.ssh;
+      };
     };
   };
 
-  users.groups.jamlytics = {
-    gid = 989;
-  };
-
-  # Install firefox.
+  #install firefox.
   programs.firefox.enable = true;
 
   #nixpkgs configuration
@@ -208,7 +208,7 @@ in
     allowEmulation = true;
   };
 
-  # Open Bordcast software
+  #open bordcast software
   programs.gphoto2.enable = true;
   programs.obs-studio = {
     enable = true;
@@ -267,11 +267,6 @@ in
     fortune
     gzdoom
     mumble
-    
-    #jetbrains.clion
-    jetbrains.pycharm
-    android-studio
-    android-tools
 
     (pkgs.callPackage ../packages/serial-tether/package.nix { })
   ];
