@@ -1,4 +1,5 @@
 {
+  lib,
   rustPlatform,
   fetchFromGitHub,
 }:
@@ -8,6 +9,10 @@ let
 in
 rustPlatform.buildRustPackage {
   inherit pname version;
+
+  strictDeps = true;
+  __structuredAttrs = true;
+
   src = fetchFromGitHub {
     owner = "hulryung";
     repo = pname;
@@ -16,4 +21,15 @@ rustPlatform.buildRustPackage {
   };
   cargoHash = "sha256-g2rjbPrGLFFbn+K0SvTquwAXvTarOW2RVqyE7yLzk9E=";
   doCheck = false;
+  meta = {
+    description = "Daemon and CLI for sharing a single serial device between multiple clients";
+    homepage = "https://hulryung.github.io/serial-tether/";
+    license = with lib.licenses; [
+      mit
+      asl20
+    ];
+    mainProgram = "tether";
+    maintainers = with lib.maintainers; [ llamato ];
+    platforms = lib.platforms.unix;
+  };
 }
