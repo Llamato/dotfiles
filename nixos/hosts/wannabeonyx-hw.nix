@@ -32,6 +32,9 @@
     kernelModules = [
       "amdgpu"
     ];
+    kernelParams = [
+      "iommu=pt"
+    ];
   };
 
   fileSystems."/" = lib.mkDefault {
@@ -109,7 +112,7 @@
   services.hardware.openrgb.enable = true;
   services.lact.enable = true;
 
-  #GPU drivers (6800xt)
+  #GPU drivers
   services.xserver.videoDrivers = [ "amdgpu" ];
   hardware.amdgpu.opencl.enable = true;
 
