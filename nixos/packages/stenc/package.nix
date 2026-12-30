@@ -31,6 +31,7 @@ stdenv.mkDerivation {
     homepage = "https://github.com/scsitape/stenc";
     license = licenses.gpl2;
     platforms = [ "x86_64-linux" ];
-    #maintainers = with maintainers; [ llamato ];
+    maintainers = with maintainers; [ llamato ];
+    sourceProvenance = lib.sourceTypes.fromSource;
   };
 }
