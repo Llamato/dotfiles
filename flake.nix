@@ -15,7 +15,6 @@
     apple-silicon.url = "github:nix-community/nixos-apple-silicon";
     aurora.url = "github:aurora-silicon/nixos-aurora/channel-testing";
     nixos-muvm-fex.url = "github:nrabulinski/nixos-muvm-fex";
-    stenc.url = "github:llamato/stenc";
 
     #Ai
     strata-nix.url = "github:Yunor743/strata.nix";

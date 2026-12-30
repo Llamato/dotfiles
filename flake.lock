@@ -673,22 +673,6 @@
     },
     "nixpkgs_14": {
       "locked": {
-        "lastModified": 1762482733,
-        "narHash": "sha256-g/da4FzvckvbiZT075Sb1/YDNDr+tGQgh4N8i5ceYMg=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "e1ebeec86b771e9d387dd02d82ffdc77ac753abc",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixpkgs-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_15": {
-      "locked": {
         "lastModified": 1790578696,
         "narHash": "sha256-ZoxIApko70jCdbH3l20HWXOBaT2HZd87orzd2yJ9dVE=",
         "owner": "NixOS",
@@ -703,7 +687,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_16": {
+    "nixpkgs_15": {
       "locked": {
         "lastModified": 1795258312,
         "narHash": "sha256-IEuDsf80ubivfpidbRsIm30HVo7PZIdZt1stRsbaY4Y=",
@@ -906,7 +890,6 @@
         "rom-a-dotfiles": "rom-a-dotfiles",
         "sops-nix": "sops-nix",
         "spacepilotDisplay": "spacepilotDisplay",
-        "stenc": "stenc",
         "strata-nix": "strata-nix",
         "wrong8007": "wrong8007"
       }
@@ -969,24 +952,6 @@
         "type": "github"
       }
     },
-    "stenc": {
-      "inputs": {
-        "nixpkgs": "nixpkgs_14"
-      },
-      "locked": {
-        "lastModified": 1774499657,
-        "narHash": "sha256-gP/9oHzsghLNhVIoYs1aujo7LCfoJ5eCYYDX7L07Oto=",
-        "owner": "llamato",
-        "repo": "stenc",
-        "rev": "281699209b1c7c268c9bb4b1160319d78ce19bb7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "llamato",
-        "repo": "stenc",
-        "type": "github"
-      }
-    },
     "strata": {
       "flake": false,
       "locked": {
@@ -1007,7 +972,7 @@
     "strata-nix": {
       "inputs": {
         "llama-pinned": "llama-pinned",
-        "nixpkgs": "nixpkgs_15",
+        "nixpkgs": "nixpkgs_14",
         "strata": "strata"
       },
       "locked": {
@@ -1101,7 +1066,7 @@
     },
     "wrong8007": {
       "inputs": {
-        "nixpkgs": "nixpkgs_16"
+        "nixpkgs": "nixpkgs_15"
       },
       "locked": {
         "lastModified": 1798495155,
