@@ -101,7 +101,6 @@
             doInstallCheck = false;
           })
       else
-        # plain attrset style
         mkDerivation (args // {
           doCheck = false;
           doInstallCheck = false;

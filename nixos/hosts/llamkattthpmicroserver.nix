@@ -80,7 +80,6 @@
     monero-cli
     xmrig
     cifs-utils
-    self.packages.${pkgs.system}.ssacli
   ];
 
   #Networking

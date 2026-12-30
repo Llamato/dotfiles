@@ -12,28 +12,39 @@
   imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
 
   # Use the GRUB 2 boot loader.
-  boot.loader.grub.enable = true;
-  boot.loader.grub.efiSupport = false;
-  boot.loader.grub.efiInstallAsRemovable = false;
-  boot.loader.efi.efiSysMountPoint = "/boot";
-  boot.loader.efi.canTouchEfiVariables = false;
-  boot.loader.grub.device = "/dev/disk/by-id/ata-Hitachi_HTS545025B9SA02_100823PBL200CSJSLARN"; # or "nodev" for efi only
-  boot.initrd.availableKernelModules = [
-    "ehci_pci"
-    "ahci"
-    "uhci_hcd"
-    "xhci_pci_renesas"
-    "hpsa"
-    "sd_mod"
-  ];
-  boot.initrd.kernelModules = [ ];
-  boot.kernelModules = [
-    "kvm-intel"
-    "sg"
-    "hpvsa"
-  ];
-  boot.extraModulePackages = [ ];
-  boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
+
+  boot = {
+    loader = {
+      grub = {
+        enable = true;
+        efiSupport = false;
+        efiInstallAsRemovable = false;
+        device = "/dev/disk/by-id/ata-Hitachi_HTS545025B9SA02_100823PBL200CSJSLARN";
+      };
+      efi = {
+        efiSysMountPoint = "/boot";
+        canTouchEfiVariables = false;
+      };
+    };
+    initrd = {
+      availableKernelModules = [
+        "ehci_pci"
+        "ahci"
+        "uhci_hcd"
+        "xhci_pci_renesas"
+        "hpsa"
+        "sd_mod"
+      ];
+      kernelModules = [ ];
+    };
+    kernelModules = [
+      "kvm-intel"
+      "sg"
+      "hpvsa"
+    ];
+    extraModulePackages = [ ];
+    kernel.sysctl."net.ipv4.ip_forward" = 1;
+  };
 
   fileSystems."/" = {
     device = "/dev/disk/by-uuid/ac59cbf2-1334-44be-8911-cc77fffa9ec1";
@@ -45,17 +56,13 @@
     fsType = "ext4";
   };
 
-  # Enables DHCP on each ethernet and wireless interface. In case of scripted networking
-  # (the default) this is the recommended approach. When using systemd-networkd it's
-  # still possible to use this option, but it's recommended to use it in conjunction
-  # with explicit per-interface declarations with `networking.interfaces.<interface>.useDHCP`.
-  # networking.interfaces.eno1.useDHCP = lib.mkDefault true;
-  # networking.interfaces.eno2.useDHCP = lib.mkDefault true;
-
   networking.useDHCP = lib.mkDefault true;
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
-  hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
+  hardware = {
+    cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
+    raid.HPSmartArray.enable = true;
+  };
 
   system.stateVersion = "25.05"; # Did you read the comment?
 }
