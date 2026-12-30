@@ -301,8 +301,6 @@
                 }
               ))
 
-              ./nixos/modules/steamserver.nix
-
               #./nixos/services/qssh.nix
               ./nixos/services/nfs.nix
               ./nixos/services/virtualmaschines.nix
