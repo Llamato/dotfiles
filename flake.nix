@@ -6,7 +6,7 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-jamlytics.url = "git+ssh://git@github.com/Jamlytics/nixpkgs.git?ref=main";
-    
+
     #nix darwin package repos
     nixpkgs-darwin.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
     nix-darwin.url = "github:LnL7/nix-darwin/nix-darwin-26.05";
@@ -26,10 +26,12 @@
     spacepilotDisplay.url = "github:Llamato/3dxdisp/master";
 
     #logitech
-    /*openlogi = {
-      url = "github:AprilNEA/OpenLogi"; 
-      inputs.nixpkgs.follows = "nixpkgs";
-    };*/
+    /*
+      openlogi = {
+        url = "github:AprilNEA/OpenLogi";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+    */
 
     #security
     sops-nix = {
@@ -90,79 +92,87 @@
           inherit system;
           config.allowUnfree = true;
         };
-        disableTestsOverlay = final: prev:
-  let
-    disableChecks = mkDerivation: args:
-      if builtins.isFunction args then
-        mkDerivation (finalAttrs:
-          (args finalAttrs) // {
-            doCheck = false;
-            doInstallCheck = false;
-          })
-      else
-        mkDerivation (args // {
-          doCheck = false;
-          doInstallCheck = false;
-        });
-  in
-  {
-    stdenv = prev.stdenv // {
-      mkDerivation = disableChecks prev.stdenv.mkDerivation;
-    };
-    stdenvNoCC = prev.stdenvNoCC // {
-      mkDerivation = disableChecks prev.stdenvNoCC.mkDerivation;
-    };
-  };
-    rtd129xPlatform = {
-      system = "aarch64-linux";
-      gcc = {
-        arch = "armv8-a+crc+crypto";
-        tune = "cortex-a53";
+      disableTestsOverlay =
+        final: prev:
+        let
+          disableChecks =
+            mkDerivation: args:
+            if builtins.isFunction args then
+              mkDerivation (
+                finalAttrs:
+                (args finalAttrs)
+                // {
+                  doCheck = false;
+                  doInstallCheck = false;
+                }
+              )
+            else
+              mkDerivation (
+                args
+                // {
+                  doCheck = false;
+                  doInstallCheck = false;
+                }
+              );
+        in
+        {
+          stdenv = prev.stdenv // {
+            mkDerivation = disableChecks prev.stdenv.mkDerivation;
+          };
+          stdenvNoCC = prev.stdenvNoCC // {
+            mkDerivation = disableChecks prev.stdenvNoCC.mkDerivation;
+          };
+        };
+      rtd129xPlatform = {
+        system = "aarch64-linux";
+        gcc = {
+          arch = "armv8-a+crc+crypto";
+          tune = "cortex-a53";
+        };
       };
-    };
-    x86v3platform = import nixpkgs {
-      localSystem = {
-        system = "x86_64-linux";
-        gcc.arch = "x86_64_v3";
+      x86v3platform = import nixpkgs {
+        localSystem = {
+          system = "x86_64-linux";
+          gcc.arch = "x86_64_v3";
+        };
       };
-    };
-    zen5platform = import nixpkgs {
-      localSystem = {
-        system = "x86_64-linux";
-        gcc.arch = "znver5";
-        gcc.tune = "znver5";
-      };
-      config.allowUnfree = true;
-      overldays = [ disableTestsOverlay ];
-    };
-    pkgsCrossFor =
-      system:
-      import nixpkgs {
-        inherit system;
-        localSystem = "x86_64-linux";
-        crossSystem = system;
+      zen5platform = import nixpkgs {
+        localSystem = {
+          system = "x86_64-linux";
+          gcc.arch = "znver5";
+          gcc.tune = "znver5";
+        };
         config.allowUnfree = true;
+        overldays = [ disableTestsOverlay ];
       };
-    makePackagesInPathWith =
-      pkgs: packagesPath:
-      let
-        lib = pkgs.lib;
-        system = pkgs.stdenv.hostPlatform.system;
-      in
-      lib.filterAttrs (pname: pdrv: builtins.elem system pdrv.meta.platforms) (
-        builtins.listToAttrs (
-          map
-          (packageName: {
-            name = packageName;
-            value = pkgs.callPackage "${packagesPath}/${packageName}/package.nix" { };
-          })
-          (
-            builtins.attrNames (
-              lib.filterAttrs (name: value: value == "directory") (builtins.readDir packagesPath)
-            )
+      pkgsCrossFor =
+        system:
+        import nixpkgs {
+          inherit system;
+          localSystem = "x86_64-linux";
+          crossSystem = system;
+          config.allowUnfree = true;
+        };
+      makePackagesInPathWith =
+        pkgs: packagesPath:
+        let
+          lib = pkgs.lib;
+          system = pkgs.stdenv.hostPlatform.system;
+        in
+        lib.filterAttrs (pname: pdrv: builtins.elem system pdrv.meta.platforms) (
+          builtins.listToAttrs (
+            map
+              (packageName: {
+                name = packageName;
+                value = pkgs.callPackage "${packagesPath}/${packageName}/package.nix" { };
+              })
+              (
+                builtins.attrNames (
+                  lib.filterAttrs (name: value: value == "directory") (builtins.readDir packagesPath)
+                )
+              )
           )
-        )
-      );
+        );
     in
     {
       packages = forAllSystems (system: makePackagesInPathWith (pkgsFor system) ./nixos/packages);
@@ -210,16 +220,18 @@
               ./nixos/hosts/wannabeonyx.nix
               ./nixos/hosts/wannabeonyx-hw.nix
 
-              /*{
-                nixpkgs = { 
-                  hostPlatform = {
-                    system = "x86_64-linux";
-                    gcc.arch = "znver5";
-                    gcc.tune = "znver5";
+              /*
+                {
+                  nixpkgs = {
+                    hostPlatform = {
+                      system = "x86_64-linux";
+                      gcc.arch = "znver5";
+                      gcc.tune = "znver5";
+                    };
+                    overlays =  [ disableTestsOverlay ];
                   };
-                  overlays =  [ disableTestsOverlay ];
-                };
-              }*/
+                }
+              */
 
               #openlogi.nixosModules.default
               strata-nix.nixosModules.default
@@ -347,37 +359,37 @@
 
             ];
           };
-            wannabethinkpad = aurora.inputs.nixpkgs.lib.nixosSystem  rec {
-              system = "aarch64-linux";
-              specialArgs = { inherit inputs outputs aurora; };
-              modules = [
-                ./common.nix
-                
-                ./nixos/hosts/wannabethinkpad.nix
-                ./nixos/hosts/wannabethinkpad-hw.nix
+          wannabethinkpad = aurora.inputs.nixpkgs.lib.nixosSystem rec {
+            system = "aarch64-linux";
+            specialArgs = { inherit inputs outputs aurora; };
+            modules = [
+              ./common.nix
 
-                aurora.inputs.apple-silicon.nixosModules.default
-                aurora.nixosModules.default
-                aurora.nixosModules.installed
-                ./nixos/modules/aurora.nix
-                ./nixos/modules/aqc113.nix
-                ./nixos/modules/aqc113-10g-perf.nix
-                ./nixos/modules/modelm.nix
-                ./nixos/modules/cosmic.nix
+              ./nixos/hosts/wannabethinkpad.nix
+              ./nixos/hosts/wannabethinkpad-hw.nix
 
-                ./nixos/workspace/dev.nix
-                ./nixos/workspace/eda.nix
-                #./nixos/workspace/3d.nix
-                ./nixos/workspace/office.nix
-                ./nixos/workspace/communications.nix
-                ./nixos/workspace/monitoring.nix
-                ./nixos/workspace/benchmark.nix
-                ./nixos/workspace/media.nix
-                (import ./nixos/workspace/uni.nix {
-                  pkgs = nixpkgs-unstable.legacyPackages.${system};
-                })
-              ];
-            };
+              aurora.inputs.apple-silicon.nixosModules.default
+              aurora.nixosModules.default
+              aurora.nixosModules.installed
+              ./nixos/modules/aurora.nix
+              ./nixos/modules/aqc113.nix
+              ./nixos/modules/aqc113-10g-perf.nix
+              ./nixos/modules/modelm.nix
+              ./nixos/modules/cosmic.nix
+
+              ./nixos/workspace/dev.nix
+              ./nixos/workspace/eda.nix
+              #./nixos/workspace/3d.nix
+              ./nixos/workspace/office.nix
+              ./nixos/workspace/communications.nix
+              ./nixos/workspace/monitoring.nix
+              ./nixos/workspace/benchmark.nix
+              ./nixos/workspace/media.nix
+              (import ./nixos/workspace/uni.nix {
+                pkgs = nixpkgs-unstable.legacyPackages.${system};
+              })
+            ];
+          };
 
           wannabewannabethinkpad = nixpkgs.lib.nixosSystem {
             system = "x86_64-linux";
@@ -409,32 +421,6 @@
             ];
           };
 
-          idonotevenknowwhatiwantthistobe = nixpkgs.lib.nixosSystem {
-            system = "x86_64-linux";
-            specialArgs = { inherit inputs outputs; };
-            modules = [
-              ./common.nix
-
-              ./nixos/hosts/actuallythinkpad.nix
-              ./nixos/hosts/idonotevenknowwhatiwantthistobe-hw.nix
-
-              ./nixos/workspace/dev.nix
-            ];
-          };
-
-          wannabethinkpadsmother = nixpkgs.lib.nixosSystem {
-            system = "x86_64-linux";
-            specialArgs = { inherit inputs outputs; };
-            modules = [
-              ./common.nix
-
-              ./nixos/hosts/actuallythinkpad.nix
-              ./nixos/hosts/wannabethinkpadsmother-hw.nix
-
-              ./nixos/workspace/dev.nix
-            ];
-          };
-
           wannaberiscv = nixpkgs.lib.nixosSystem {
             system = "x86_64-linux";
             specialArgs = { inherit inputs outputs; };
@@ -459,9 +445,9 @@
             system = "aarch64-linux";
             specialArgs = { inherit inputs outputs; };
             modules = [
-              { 
+              {
                 nixpkgs.buildPlatform = "x86_64-linux";
-                nixpkgs.hostPlatform = rtd129xPlatform; 
+                nixpkgs.hostPlatform = rtd129xPlatform;
               }
 
               ./common.nix
@@ -480,12 +466,12 @@
             system = "aarch64-linux";
             specialArgs = { inherit inputs outputs; };
             modules = [
-              { 
+              {
                 nixpkgs.buildPlatform = "x86_64-linux";
-                nixpkgs.hostPlatform = rtd129xPlatform; 
+                nixpkgs.hostPlatform = rtd129xPlatform;
               }
 
-               ./common.nix
+              ./common.nix
 
               ./nixos/hosts/nixnasmono.nix
               ./nixos/hosts/nixnas-hw.nix
@@ -498,16 +484,16 @@
             system = "aarch64-linux";
             specialArgs = { inherit inputs outputs; };
             modules = [
-              { 
+              {
                 nixpkgs.buildPlatform = "x86_64-linux";
-                nixpkgs.hostPlatform = rtd129xPlatform; 
+                nixpkgs.hostPlatform = rtd129xPlatform;
               }
 
               ./common.nix
 
               ./nixos/hosts/wannabenixnas.nix
               ./nixos/hosts/wannabenixnas-hw.nix
-              
+
               ./nixos/modules/nixnas.nix
             ];
           };
@@ -524,8 +510,44 @@
               ./nixos/hosts/bpim1-hw.nix
             ];
           };
-        };
 
+          wannabethinkpadsmother = nixpkgs.lib.nixosSystem {
+            system = "x86_64-linux";
+            specialArgs = { inherit inputs outputs; };
+            modules = [
+              ./common.nix
+
+              ./nixos/hosts/actuallythinkpad.nix
+              ./nixos/hosts/wannabethinkpadsmother-hw.nix
+
+              ./nixos/workspace/dev.nix
+            ];
+          };
+
+          nixray = nixpkgs.lib.nixosSystem {
+            system = "x86_64-linux";
+            specialArgs = { inherit inputs outputs; };
+            modules = [
+              ./common.nix
+
+              ./nixos/hosts/nixray.nix
+              ./nixos/hosts/nixray-hw.nix
+            ];
+          };
+
+          idonotevenknowwhatiwantthistobe = nixpkgs.lib.nixosSystem {
+            system = "x86_64-linux";
+            specialArgs = { inherit inputs outputs; };
+            modules = [
+              ./common.nix
+
+              ./nixos/hosts/actuallythinkpad.nix
+              ./nixos/hosts/idonotevenknowwhatiwantthistobe-hw.nix
+
+              ./nixos/workspace/dev.nix
+            ];
+          };
+        };
       darwinConfigurations = {
         apowerbooksgrandchild = nix-darwin.lib.darwinSystem {
           system = "aarch64-darwin";
@@ -538,21 +560,21 @@
       };
 
       hydraJobs = forAllSystems (
-          system:
-          let
-            pkgs = import nixpkgs {
-              localSystem = "x86_64-linux";
-              crossSystem = system;
-              config.allowUnfree = true;
-            };
-            lib = pkgs.lib;
-          in
-          lib.filterAttrs (_: pdrv: lib.meta.availableOn pkgs.stdenv.hostPlatform pdrv) (
-            lib.filterAttrs (
-              pname: package:
-              lib.licenses.isFree (self.lib.normalizeLicense (package.meta.license or lib.licenses.free))
-            ) (makePackagesInPathWith pkgs ./nixos/packages)
-          )
-        );
+        system:
+        let
+          pkgs = import nixpkgs {
+            localSystem = "x86_64-linux";
+            crossSystem = system;
+            config.allowUnfree = true;
+          };
+          lib = pkgs.lib;
+        in
+        lib.filterAttrs (_: pdrv: lib.meta.availableOn pkgs.stdenv.hostPlatform pdrv) (
+          lib.filterAttrs (
+            pname: package:
+            lib.licenses.isFree (self.lib.normalizeLicense (package.meta.license or lib.licenses.free))
+          ) (makePackagesInPathWith pkgs ./nixos/packages)
+        )
+      );
     };
 }

@@ -46,6 +46,6 @@ stdenv.mkDerivation {
     homepage = "https://www.psid64.org/";
     license = licenses.gpl2Plus;
     platforms = platforms.unix;
-    #maintainers = with maintainers; [ llamato ];
+    maintainers = with maintainers; [ llamato ];
   };
 }
