@@ -5,16 +5,15 @@
   pkg-config,
   wrapGAppsHook3,
   gtk3,
-  cairo,
 }:
 stdenv.mkDerivation {
   pname = "tek4010";
-  version = "1.9.0";
+  version = "1.9-unstable-2026-03-17";
 
   src = fetchFromGitHub {
     owner = "Llamato";
     repo = "Tek4010";
-    rev = "master";
+    rev = "60fa327390de8b9c9d4b4e6a4e2d34411af294e5";
     hash = "sha256-5wUEIdiZSbC2yq0pCU2lVdwaa+QEADIZOqEGYa7mH4c=";
   };
 
@@ -28,7 +27,6 @@ stdenv.mkDerivation {
 
   buildInputs = [
     gtk3
-    cairo
   ];
 
   postPatch = ''
@@ -36,21 +34,20 @@ stdenv.mkDerivation {
   '';
 
   makeFlags = [
-    "AR=${stdenv.cc.targetPrefix}ar"
     "CC=${stdenv.cc.targetPrefix}cc"
-    "CXX=${stdenv.cc.targetPrefix}c++"
   ];
 
   installPhase = ''
     runHook preInstall
-    mkdir -p $out/bin
-    cp tek4010 $out/bin
+    install -Dm755 tek4010 $out/bin/tek4010
     runHook postInstall
   '';
 
   meta = with lib; {
-    description = "Tek4010 - Tektronix 4010 emulator";
-    license = licenses.gpl3;
-    platforms = platforms.unix;
+    description = "Tektronix 4010 storage-tube terminal emulator";
+    homepage = "https://github.com/Llamato/Tek4010";
+    license = licenses.gpl3Plus;
+    maintainers = with maintainers; [ llamato ];
+    platforms = platforms.linux ++ platforms.darwin;
   };
 }
