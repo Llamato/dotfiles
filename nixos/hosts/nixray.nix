@@ -35,10 +35,10 @@
   users.users.tina = {
     isNormalUser = true;
     description = "tina";
-    extraGroups = [ 
-      "networkmanager" 
+    extraGroups = [
+      "networkmanager"
       "wheel"
-      "cdrom" 
+      "cdrom"
     ];
   };
 
@@ -47,5 +47,6 @@
     cifs-utils
     btop
     fastfetch
+    sg3_utils
   ];
 }
