@@ -35,7 +35,11 @@
   users.users.tina = {
     isNormalUser = true;
     description = "tina";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [ 
+      "networkmanager" 
+      "wheel"
+      "cdrom" 
+    ];
   };
 
   environment.systemPackages = with pkgs; [
