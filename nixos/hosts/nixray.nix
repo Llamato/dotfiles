@@ -45,5 +45,7 @@
   environment.systemPackages = with pkgs; [
     makemkv
     cifs-utils
+    btop
+    fastfetch
   ];
 }
