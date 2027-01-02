@@ -4,12 +4,6 @@
 }:
 {
   environment.systemPackages = with pkgs; [
-    arduino-ide
-    arduino-cli
-    arduino
-    gcc-arm-embedded
-    bossa-arduino
-    bossa
     vlc
     cifs-utils
     nfs-utils
