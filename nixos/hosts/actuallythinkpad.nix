@@ -97,7 +97,7 @@ in
         "podman"
       ];
 
-      openssh.authorizedKeys.keys = semisecrets.semisecrets.keys.ssh;
+      openssh.authorizedKeys.keys = semisecrets.semisecrets.tina.keys.ssh;
     };
   };
   system.stateVersion = "25.11"; # Did you read the comment?

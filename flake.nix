@@ -230,7 +230,7 @@
               ./nixos/hosts/wannabeonyx-hw.nix
 
               #openlogi.nixosModules.default
-              ./nixos/modules/kde4.nix
+              #./nixos/modules/kde4.nix
 
               ./nixos/services/commenssh.nix
 

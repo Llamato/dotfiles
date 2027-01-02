@@ -35,7 +35,7 @@ in
           "wheel"
           "jamlytics"
         ];
-        openssh.authorizedKeys.keys = semisecrets.semisecrets.keys.ssh;
+        openssh.authorizedKeys.keys = semisecrets.semisecrets.tina.keys.ssh;
       };
 
       kattt = {
