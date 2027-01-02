@@ -63,10 +63,10 @@ in
     defaultSopsFormat = "yaml";
   };
   programs.gnupg.agent = {
-      enable = true;
-      enableSSHSupport = true;
-      pinentryPackage = pkgs.pinentry-qt;
-    };
+    enable = true;
+    enableSSHSupport = true;
+    pinentryPackage = pkgs.pinentry-qt;
+  };
   environment.systemPackages = with pkgs; [
     git
     sops

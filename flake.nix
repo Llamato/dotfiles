@@ -130,9 +130,9 @@
         };
       };
       sandybridgePlatform = import nixpkgs {
-          system = "x86_64-linux";
-          gcc.arch = "sandybridge";
-          gcc.tune = "sandybridge";
+        system = "x86_64-linux";
+        gcc.arch = "sandybridge";
+        gcc.tune = "sandybridge";
       };
       zen5platform = import nixpkgs {
         localSystem = {
@@ -213,23 +213,24 @@
             };
             system = "x86_64-linux";
             modules = [
-              /*{
+              /*
+                {
                 nixpkgs.hostPlatform = {
                     system = "x86_64-linux";
                     gcc.arch = "znver5";
                     gcc.tune = "znver5";
                   };
                   #overlays =  [ disableTestsOverlay ];
-                }*/
+                }
+              */
 
               ./common.nix
 
               ./nixos/hosts/wannabeonyx.nix
-              ./nixos/hosts/wannabeonyx-hw.nix              
+              ./nixos/hosts/wannabeonyx-hw.nix
 
               #openlogi.nixosModules.default
               ./nixos/modules/kde4.nix
-          
 
               ./nixos/services/commenssh.nix
 
@@ -254,7 +255,7 @@
             inherit specialArgs;
             system = "x86_64-linux";
             modules = [
-              
+
               {
                 nixpkgs.hostPlatform = {
                   system = "x86_64-linux";

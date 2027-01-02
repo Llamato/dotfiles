@@ -5,7 +5,7 @@
     hostPlatform = lib.mkDefault "x86_64-linux";
     config.allowUnfree = true;
   };
-  
+
   networking = {
     networkmanager.enable = true;
     firewall.enable = false;
@@ -27,7 +27,7 @@
       LC_TIME = "de_DE.UTF-8";
     };
   };
-  
+
   services.openssh = {
     enable = true;
   };

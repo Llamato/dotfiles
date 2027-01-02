@@ -47,8 +47,8 @@
   hardware.graphics = {
     enable = true;
     extraPackages = with pkgs; [
-      intel-media-driver        # VA-API für Hardware-Videoacceleration (iHD)
-      vpl-gpu-rt                # OneVPL GPU Runtime (new standard)
+      intel-media-driver # VA-API für Hardware-Videoacceleration (iHD)
+      vpl-gpu-rt # OneVPL GPU Runtime (new standard)
       libva-vdpau-driver
       libvdpau-va-gl
       mesa

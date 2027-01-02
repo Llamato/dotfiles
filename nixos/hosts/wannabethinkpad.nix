@@ -88,14 +88,14 @@ in
     enable = true;
     openFirewall = true;
     settings.GatewayPorts = "yes";
-    
+
   };
 
   # Enable sound without pipewire.
   services.pulseaudio = {
     enable = false;
 
-  # Daemon configuration to fix auto-regulation
+    # Daemon configuration to fix auto-regulation
     extraConfig = ''
       # Disable echo cancellation/AGC
       unload-module module-echo-cancel
@@ -111,7 +111,6 @@ in
     pulse.enable = true;
     wireplumber.enable = true;
   };
-
 
   # Enable the KDE Plasma Desktop Environment.
   services.displayManager.sddm.enable = false;

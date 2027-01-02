@@ -1,6 +1,13 @@
-{ config, pkgs, lib, ... }: let 
-  semisecrets = (import ../../semisecrets.nix { inherit config lib pkgs; }); 
-in {
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+let
+  semisecrets = (import ../../semisecrets.nix { inherit config lib pkgs; });
+in
+{
 
   # --- Networking ---
   networking.hostName = "NixNasDuo";

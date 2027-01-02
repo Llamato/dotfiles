@@ -1,5 +1,5 @@
 { pkgs, ... }: {
-  
+
   services.openssh = {
     package = pkgs.oqs-openssh;
     enable = true;

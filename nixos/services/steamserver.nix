@@ -1,9 +1,9 @@
 { pkgs, ... }: {
   programs.steam = {
-  enable = true;
-  extraCompatPackages = with pkgs; [
-    proton-ge-bin
-    wine64
-  ];
-};
+    enable = true;
+    extraCompatPackages = with pkgs; [
+      proton-ge-bin
+      wine64
+    ];
+  };
 }

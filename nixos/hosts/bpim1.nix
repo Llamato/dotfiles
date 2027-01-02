@@ -42,9 +42,7 @@ in
         final: prev:
         prev.lib.optionalAttrs (prev.stdenv.buildPlatform != prev.stdenv.hostPlatform) {
           fastfetch-unwrapped = prev.fastfetch-unwrapped.overrideAttrs (o: {
-            buildInputs = prev.lib.remove prev.rpm (
-              prev.lib.remove prev.enlightenment.efl o.buildInputs
-            );
+            buildInputs = prev.lib.remove prev.rpm (prev.lib.remove prev.enlightenment.efl o.buildInputs);
             cmakeFlags = o.cmakeFlags ++ [
               (prev.lib.cmakeBool "ENABLE_EET" false)
               (prev.lib.cmakeBool "ENABLE_RPM" false)
@@ -79,9 +77,14 @@ in
     tina = {
       isNormalUser = true;
       description = "llamato";
-      extraGroups = [ "networkmanager" "wheel" "input" "dailout" ];
+      extraGroups = [
+        "networkmanager"
+        "wheel"
+        "input"
+        "dailout"
+      ];
       initialPassword = "llamato";
-      openssh.authorizedKeys.keys = sshKeys; 
+      openssh.authorizedKeys.keys = sshKeys;
     };
   };
 

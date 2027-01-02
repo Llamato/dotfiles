@@ -1,7 +1,13 @@
-{ config, pkgs, lib, ... }: 
-  let
-    semisecrets = (import ../../semisecrets.nix { inherit config lib pkgs; });
-  in {
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+let
+  semisecrets = (import ../../semisecrets.nix { inherit config lib pkgs; });
+in
+{
   #Virtual machine
   virtualisation.vmVariant = {
     virtualisation = {
@@ -97,6 +103,6 @@
       };
     };
   };
-    
+
   system.stateVersion = "25.11"; # Did you read the comment?
 }

@@ -8,9 +8,9 @@
 
 {
   imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
-  
+
   boot = {
-     kernelPackages = pkgs.linuxPackages_latest;
+    kernelPackages = pkgs.linuxPackages_latest;
     initrd = {
       availableKernelModules = [
         "xhci_pci"
@@ -89,7 +89,7 @@
 
   #Hardware specific packages
   #programs.openlogi.enable = true;
-  
+
   #programs.coolercontrol.enable = true;
   programs.corectrl.enable = true;
   environment.systemPackages = with pkgs; [

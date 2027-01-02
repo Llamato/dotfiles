@@ -44,20 +44,23 @@ in
         # patch(1) refuses the second pass. Entries that only change the config
         # (patch = null, like aqc113.nix's AQTION) survive double application
         # unnoticed, which is why this went unseen until now.
-        src = (pkgs.applyPatches {
-          name = "linux-aurora-${kernelRev}-nic-10g";
-          src = pkgs.fetchurl {
-            name = "kernel-aurora-${kernelRev}.tar.gz";
-            url = "https://codeload.github.com/aurora-silicon/linux/tar.gz/${kernelRev}";
-            hash = "sha256-vrL1+Xr9BPnCdDu6zVwSHnTkJjZnpyF7iZ0mLo8YsGU=";
+        src =
+          (pkgs.applyPatches {
+            name = "linux-aurora-${kernelRev}-nic-10g";
+            src = pkgs.fetchurl {
+              name = "kernel-aurora-${kernelRev}.tar.gz";
+              url = "https://codeload.github.com/aurora-silicon/linux/tar.gz/${kernelRev}";
+              hash = "sha256-vrL1+Xr9BPnCdDu6zVwSHnTkJjZnpyF7iZ0mLo8YsGU=";
+            };
+            patches = [
+              ../patches/kernel-0002-apple-dart-fq-map-flush.patch
+              ../patches/kernel-0003-apple-cio-pcie-adapter.patch
+            ];
+          })
+          # Keep the provenance of the tree the patches sit on top of.
+          // {
+            rev = kernelRev;
           };
-          patches = [
-            ../patches/kernel-0002-apple-dart-fq-map-flush.patch
-            ../patches/kernel-0003-apple-cio-pcie-adapter.patch
-          ];
-        })
-        # Keep the provenance of the tree the patches sit on top of.
-        // { rev = kernelRev; };
         # linuxPackagesFor drops nixos-apple-silicon's
         # `_kernelPatches = config.boot.kernelPatches` wiring, so re-thread it:
         # aqc113.nix's enable-aqtion patch would otherwise vanish.

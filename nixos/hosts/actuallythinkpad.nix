@@ -1,7 +1,13 @@
-{ config, pkgs, lib, ... }: 
-  let
-    semisecrets = (import ../../semisecrets.nix { inherit config pkgs lib; });
-  in {
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+let
+  semisecrets = (import ../../semisecrets.nix { inherit config pkgs lib; });
+in
+{
 
   #Nix
   nixpkgs.config.allowUnfree = true;

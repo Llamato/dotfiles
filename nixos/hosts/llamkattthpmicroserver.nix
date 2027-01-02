@@ -1,6 +1,14 @@
-{ self, config, pkgs, lib, ... }: let
+{
+  self,
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+let
   semisecrets = (import ../../semisecrets.nix { inherit config pkgs lib; });
-in {
+in
+{
 
   #Tinas edits
   boot.kernelPackages = pkgs.linuxPackages_latest;
@@ -17,7 +25,7 @@ in {
 
   users = {
     defaultUserHome = "/mnt/raid/home";
-    
+
     users = {
       tina = {
         isNormalUser = true;
@@ -33,7 +41,7 @@ in {
       kattt = {
         isNormalUser = true;
         home = "/mnt/raid/home/kattt";
-        
+
         #openssh.authorizedKeys.keys = [ "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDE5gfkj8BLRw6KBWJhlKbr3PDPzEunDrLH70cLI2VQhlVNccUlcYebS8LdVkPyyzGh9xaSmn0zkIZq7kGZAeOy3rlSQz/sFQ0zRicfb6uD2GVndn51drJQPthdxypGhl24JClyN0knhrils4angEMZFkq+UZr8ku7/wJxiXSbiiO5TUU0L26Ijk2kCEcHlRrjMyANMznE3UYffqcwlLOd+udqOrPwC9Hk/DdyDRzLsXcPVE+6prgFg+vx5OEdvdAO6QuO1S1zxKq9hRDJ7mELEmWjmHjuvfEY+ZVRUaP7dFAejyr+I3GFshhZu7OkGtD5Gd0SF5P4jNzGobcEYaJsJ tina" ];
       };
       tyler = {

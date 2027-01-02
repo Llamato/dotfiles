@@ -70,7 +70,9 @@ in
     kate-wakatime
     copyq
     micro
-    cmake ninja gcc
+    cmake
+    ninja
+    gcc
     e2fsprogs
     libclang
     nix-tree

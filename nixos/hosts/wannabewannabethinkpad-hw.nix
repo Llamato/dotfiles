@@ -36,8 +36,8 @@
   };
 
   swapDevices = [
-    { 
-      device = "/dev/disk/by-uuid/b7410df1-2afe-4fc6-9c6e-6d5934c6cc2a"; 
+    {
+      device = "/dev/disk/by-uuid/b7410df1-2afe-4fc6-9c6e-6d5934c6cc2a";
     }
   ];
 

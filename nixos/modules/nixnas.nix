@@ -6,7 +6,7 @@
   #Enable DHCP on all interfaces to be safe
   networking.useDHCP = lib.mkDefault true;
   networking.interfaces.eth0.useDHCP = lib.mkDefault true;
-  networking.firewall.enable = lib.mkDefault false; 
+  networking.firewall.enable = lib.mkDefault false;
 
   #Entropy Fix (Fixes SSH hang)
   services.haveged.enable = true;

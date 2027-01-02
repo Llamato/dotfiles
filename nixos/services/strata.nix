@@ -1,4 +1,5 @@
-{pkgs, ...}: let 
+{ pkgs, ... }:
+let
   rocmRoot = pkgs.symlinkJoin {
     name = "rocm-root";
     paths = with pkgs.rocmPackages; [
@@ -18,7 +19,8 @@
       rocsolver
     ];
   };
-in {
+in
+{
   environment.systemPackages = [
     rocmRoot
   ];

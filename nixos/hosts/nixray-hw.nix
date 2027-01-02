@@ -1,20 +1,20 @@
 { ... }: {
-    boot = {
-      loader.grub = {
+  boot = {
+    loader.grub = {
       enable = true;
       device = "/dev/sda";
     };
     kernelModules = [
       "sg"
     ];
-    initrd.availableKernelModules = [ 
-      "ahci" 
-      "xhci_pci" 
-      "virtio_pci" 
-      "usb_storage" 
-      "sd_mod" 
+    initrd.availableKernelModules = [
+      "ahci"
+      "xhci_pci"
+      "virtio_pci"
+      "usb_storage"
+      "sd_mod"
       "sr_mod"
-      "virtio_blk" 
+      "virtio_blk"
     ];
   };
   fileSystems."/" = {
