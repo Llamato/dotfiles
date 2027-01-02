@@ -55,13 +55,7 @@ in
       "armv7l-linux"
     ];
   };
-  security.polkit.enable = true;
 
-  # Strata page-locks its n-gram (PLE) table: 26.8 GiB on Qwen3.8-Flash-Next IQ3_XXS. The engine can
-  # raise its own soft limit but never the hard one, so both have to come from PAM - 8 MiB (this
-  # PC's default) locks none of it. The engine reads the table either way; the lock was measured up
-  # to 6% faster decode (Strata engine #4671). Takes effect on the next login, not for sessions
-  # already open.
   security.pam.loginLimits = [
     {
       domain = "*";

@@ -1,4 +1,7 @@
-{ pkgs, ... }: {
+{ config, pkgs, lib, ... }: 
+  let
+    semisecrets = (import ../../semisecrets.nix { inherit config pkgs lib; });
+  in {
 
   #Nix
   nixpkgs.config.allowUnfree = true;
@@ -88,11 +91,7 @@
         "podman"
       ];
 
-      openssh.authorizedKeys.keys = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINmuHyyOtAxG1GSuqIoeeGfV8XfLQGzS6zalYuAumlD+ tina_modern"
-        #"ssh-falcon1024 AAAADnNzaC1mYWxjb24xMDI0AAAHAQqaziOEHQMfjzzldpYUP3+mYzpujWGR8IvWrIJtdHyjFHdt61Q9UGj3QAdLcjQGXk1xcW0l6+2kHi1IZXh/y35BTixUj+sdsehlqGOnhWFkPepJonQkRm>
-        #"ssh-falcon512 AAAADXNzaC1mYWxjb241MTIAAAOBCYselVfYAiMNMr/352O5W05OFNCDgR/VQOKtihMduSTDbZFYUxXU+b8Kh3IBg9A3aw0FcMp6PayAiu5oV5WL0zdoivJP1pGakIKUdFhdFCH9xtfIiJGQP9b>
-      ];
+      openssh.authorizedKeys.keys = semisecrets.semisecrets.keys.ssh;
     };
   };
   system.stateVersion = "25.11"; # Did you read the comment?

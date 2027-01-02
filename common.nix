@@ -32,9 +32,10 @@ in
         "benchmark"
         "big-parallel"
         "kvm"
-        "gccarch-znver5"
-        "gccarch-armv7-a"
         "uid-range"
+        "gccarch-znver5"
+        "gccarch-sandybridge"
+        "gccarch-armv7-a"
       ];
       log-lines = "35";
       max-jobs = "auto";

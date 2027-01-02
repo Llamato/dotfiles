@@ -82,7 +82,6 @@
         "x86_64-linux"
         "aarch64-linux"
         "armv7l-linux"
-
       ];
       lib = nixpkgs.lib;
       forAllSystems = lib.genAttrs systems;
@@ -130,11 +129,10 @@
           tune = "cortex-a53";
         };
       };
-      x86v3platform = import nixpkgs {
-        localSystem = {
+      sandybridgePlatform = import nixpkgs {
           system = "x86_64-linux";
-          gcc.arch = "x86_64_v3";
-        };
+          gcc.arch = "sandybridge";
+          gcc.tune = "sandybridge";
       };
       zen5platform = import nixpkgs {
         localSystem = {
@@ -215,26 +213,23 @@
             };
             system = "x86_64-linux";
             modules = [
+              /*{
+                nixpkgs.hostPlatform = {
+                    system = "x86_64-linux";
+                    gcc.arch = "znver5";
+                    gcc.tune = "znver5";
+                  };
+                  #overlays =  [ disableTestsOverlay ];
+                }*/
+
               ./common.nix
 
               ./nixos/hosts/wannabeonyx.nix
-              ./nixos/hosts/wannabeonyx-hw.nix
-
-              /*
-                {
-                  nixpkgs = {
-                    hostPlatform = {
-                      system = "x86_64-linux";
-                      gcc.arch = "znver5";
-                      gcc.tune = "znver5";
-                    };
-                    overlays =  [ disableTestsOverlay ];
-                  };
-                }
-              */
+              ./nixos/hosts/wannabeonyx-hw.nix              
 
               #openlogi.nixosModules.default
-              strata-nix.nixosModules.default
+              ./nixos/modules/kde4.nix
+          
 
               ./nixos/services/commenssh.nix
 
@@ -259,6 +254,15 @@
             inherit specialArgs;
             system = "x86_64-linux";
             modules = [
+              
+              {
+                nixpkgs.hostPlatform = {
+                  system = "x86_64-linux";
+                  gcc.arch = "sandybridge";
+                  gcc.tune = "sandybridge";
+                };
+              }
+
               ./common.nix
 
               ./nixos/hosts/wannabeinthebasement.nix

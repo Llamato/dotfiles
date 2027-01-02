@@ -23,6 +23,7 @@ in
     makeUserEntry "tina" {
       ssh = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINmuHyyOtAxG1GSuqIoeeGfV8XfLQGzS6zalYuAumlD+ tina_modern"
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIr5uxo40/MK5iy6eGkcKDNB1ghkFeHM20OlhlMpTrXb tina_main"
       ];
     }
     // makeUserEntry "quinten" { ssh = fetchKeysFromGithub "QuintenMuyllaert"; }
